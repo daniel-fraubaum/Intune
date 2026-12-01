@@ -8,6 +8,7 @@ Detection and remediation script pairs for **Intune Remediations**. Every folder
 |---|---|---|
 | [🛡️ AdobeSecureScoreSettings](./AdobeSecureScoreSettings) | Adobe Acrobat and Reader DC lockdown settings for Secure Score: Flash off, JavaScript off, Protected Mode on | SYSTEM |
 | [🔎 CompanyPortalSearchShortcut](./CompanyPortalSearchShortcut) | English-named Company Portal shortcut, so Start search finds "Intune" and "Company Portal" on non-English clients<br><img src="CompanyPortalSearchShortcut/images/start-search-company.png" alt="Start search finds the Company Portal" width="360"> | SYSTEM |
+| [⚡ DisableFastStartup](./DisableFastStartup) | Turns off Windows Fast Startup, so shut down is a full shutdown and uptime resets, reports if a policy forces it on | SYSTEM |
 | [🌐 DisableNetBIOS](./DisableNetBIOS) | Disables NetBIOS over TCP/IP on all active, physical network adapters with IP enabled | SYSTEM |
 | [⭐ EdgeManagedFavorites](./EdgeManagedFavorites) | Merges the Edge managed favorites of several remediations into one favorites tree, per device (HKLM) or per user (HKCU) | SYSTEM, HKCU set pair as signed-in user |
 | [🗑️ FixDesktopDeletionRight](./FixDesktopDeletionRight) | Lets standard users delete shortcuts that installers put on the Public Desktop (only "Delete subfolders and files") | SYSTEM |

@@ -16,6 +16,7 @@ Scripts and app packages for **Microsoft Intune** from real-world projects, shar
 |---|---|
 | [🛡️ AdobeSecureScoreSettings](./Remediations/AdobeSecureScoreSettings) | Adobe Acrobat and Reader DC lockdown settings for Secure Score: Flash off, JavaScript off, Protected Mode on |
 | [🔎 CompanyPortalSearchShortcut](./Remediations/CompanyPortalSearchShortcut) | English-named Company Portal shortcut, so Start search finds "Intune" and "Company Portal" on non-English clients |
+| [⚡ DisableFastStartup](./Remediations/DisableFastStartup) | Turns off Windows Fast Startup, so shut down is a full shutdown and uptime resets |
 | [🌐 DisableNetBIOS](./Remediations/DisableNetBIOS) | Disables NetBIOS over TCP/IP on all active, physical network adapters with IP enabled |
 | [⭐ EdgeManagedFavorites](./Remediations/EdgeManagedFavorites) | Merges the Edge managed favorites of several remediations into one favorites tree, per device (HKLM) or per user (HKCU) |
 | [🗑️ FixDesktopDeletionRight](./Remediations/FixDesktopDeletionRight) | Lets standard users delete shortcuts that installers put on the Public Desktop |
