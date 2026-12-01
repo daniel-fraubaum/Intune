@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Example delta ADML (en-US) for the UpdateImportedADMX guide (headsinthecloud.blog).
+  Only the strings of the delta ADMX. Strings of the original ADMX stay in ContosoApp.adml.
+-->
+<policyDefinitionResources xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" revision="1.0" schemaVersion="1.0" xmlns="http://schemas.microsoft.com/GroupPolicy/2006/07/PolicyDefinitions">
+  <displayName>Contoso App (Delta 1)</displayName>
+  <description>New policy settings of Contoso App 1.1.</description>
+  <resources>
+    <stringTable>
+      <string id="SUPPORTED_ContosoApp_1_1">Contoso App 1.1 or later</string>
+      <string id="AllowPluginInstall">Allow plugin installation</string>
+      <string id="AllowPluginInstall_Explain">If you enable this setting, users can install plugins in Contoso App.
+
+If you disable this setting, users cannot install plugins.</string>
+    </stringTable>
+  </resources>
+</policyDefinitionResources>

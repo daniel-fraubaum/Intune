@@ -1,0 +1,177 @@
+# 🔁 UpdateImportedADMX
+
+Intune lets you import custom ADMX and ADML files, but it has no update button. When a vendor ships a new version of its ADMX, uploading it fails with a namespace error, because Intune already knows that namespace.
+
+Renaming the file does not help. Intune identifies an ADMX by the **target namespace** inside the file, not by the file name. The workaround is to give the new version its own namespace, for example `Contoso.Policies.ContosoApp.v2`, and import it as a new ADMX.
+
+This folder has the step-by-step guide, a small PowerShell script that creates the versioned copy for you, and example files for all three ways to update an imported ADMX.
+
+## ✨ What's inside
+
+| File | What it is |
+|---|---|
+| [`Set-AdmxNamespaceVersion.ps1`](./Set-AdmxNamespaceVersion.ps1) | Creates a versioned copy of an ADMX/ADML pair with a new target namespace, runs the Intune pre-checks |
+| [`Examples/1-Original`](./Examples/1-Original) | Contoso App 1.0, the version that is already imported |
+| [`Examples/2-NewNamespace`](./Examples/2-NewNamespace) | Contoso App 1.1 with the namespace suffix `.v2` (the workaround) |
+| [`Examples/3-Delta`](./Examples/3-Delta) | Only the new policy of Contoso App 1.1 as a separate delta ADMX |
+
+Contoso is a fictional vendor. The examples have no dependency on `Windows.admx`, so you can import them into a test tenant as they are.
+
+## ⚙️ How it works
+
+Every ADMX declares its namespace at the top:
+
+```xml
+<policyNamespaces>
+  <target prefix="contosoapp" namespace="Contoso.Policies.ContosoApp" />
+</policyNamespaces>
+```
+
+The **namespace** must be unique in your tenant. The **prefix** is only an alias inside the file, used for references like `<parentCategory ref="contosoapp:ContosoApp" />` in other ADMX files.
+
+Intune blocks a second upload with the same namespace. Change the namespace and Intune treats the file as a new ADMX:
+
+```xml
+<policyNamespaces>
+  <target prefix="contosoapp" namespace="Contoso.Policies.ContosoApp.v2" />
+</policyNamespaces>
+```
+
+That one attribute is the whole trick. Leave the prefix as it is, otherwise you have to change every reference to it inside the file.
+
+## 🧭 Three ways to update
+
+| | Option 1: Replace | Option 2: New namespace | Option 3: Delta |
+|---|---|---|---|
+| What you do | Delete the profiles, delete the old ADMX, import the new one | Import the new version with a versioned namespace (`.v2`) | Import only the new policies as a separate ADMX |
+| Existing profiles | Gone, you rebuild them | Stay on the old ADMX until you migrate them | Stay as they are |
+| Downtime on clients | Yes, between deleting and reassigning | No, if you migrate in the right order | No |
+| Effort | Low, if you have only a few profiles | Medium | Low for a few new settings, messy over time |
+| Best for | Lab, or one small profile | Vendor updates with many changes | Vendor adds one or two policies |
+
+Options 1 and 2 are the ones Microsoft documents. Option 3 is a variation of option 2: same idea, but the new ADMX carries only the new settings.
+
+## 🚀 Option 2: Import a new version with a versioned namespace
+
+### Step 1: Check the new ADMX
+
+1. Open the new ADMX in a text editor and look at `policyNamespaces`.
+2. Note the `target` namespace. It is the same as the one already imported, otherwise you would not need this guide.
+3. Note any `using` entries. These are dependencies that must already be imported, for example `Microsoft.Policies.Windows` or `Mozilla.Policies`.
+
+### Step 2: Create the versioned copy
+
+Run the script:
+
+```powershell
+.\Set-AdmxNamespaceVersion.ps1 -AdmxPath ".\chrome.admx" -AdmlPath ".\en-US\chrome.adml" -Version 2
+```
+
+The script:
+
+- changes the target namespace to `<namespace>.v2` (an existing `.vN` suffix is replaced, so v2 becomes v3 and not v2.v3)
+- keeps the prefix, the formatting and the comments of the ADMX
+- copies the ADML unchanged, because the ADML has no namespace
+- names both files `<name>_v2.admx` and `<name>_v2.adml`, so you can tell them apart in the Intune list
+- warns about `comboBox` elements (not supported by Intune) and files larger than 1 MB
+- lists the `using` dependencies
+
+The original files are not changed. The output goes to a `v2` subfolder next to the ADMX, or to `-OutputFolder`.
+
+You can also do it by hand: change the `namespace` attribute of `target` and rename both files.
+
+### Step 3: Import into Intune
+
+1. Intune admin center > **Devices** > **Manage devices** > **Configuration** > **Import ADMX** > **Import**
+2. Upload `<name>_v2.admx` and `<name>_v2.adml`, language `en-US`.
+3. Select **Refresh** until the status shows **Available**.
+
+You now see the old and the new version in the list.
+
+### Step 4: Build the new profile
+
+1. **Devices** > **Manage devices** > **Configuration** > **Create** > **New policy**
+2. Platform **Windows 10 and later**, profile type **Templates** > **Imported Administrative templates (Preview)**
+3. Configure the settings from the new ADMX. They are new setting definitions, so you cannot copy the old profile. Use the old profile as a checklist.
+4. Give the profile a name with the version, for example `WIN - Chrome - Baseline - ADMX v2`.
+
+### Step 5: Migrate the assignments
+
+1. Assign the new profile to a pilot group and **exclude** that group from the old profile.
+2. Check the registry on a pilot device (see Testing).
+3. Move the remaining groups the same way: include on the new profile, exclude on the old one.
+4. When no group is left on the old profile, delete the old profile.
+
+Never give a device both profiles with different values. Both ADMX versions write to the same registry values, so the result depends on which policy wins on that device.
+
+### Step 6: Clean up
+
+1. Delete the old ADMX in **Import ADMX** once no profile uses it any more.
+2. Keep the versioned files in your repository or file share, so the next update knows which version is current.
+
+Next time the vendor ships an update, run the script with `-Version 3`.
+
+## 🧩 Option 3: Delta ADMX with only the new settings
+
+When a vendor adds only one or two policies, you can import them as a small extra ADMX and leave the original ADMX and all profiles untouched.
+
+1. Create a new ADMX with only the new policies. Copy them from the vendor's new ADMX.
+2. Give it its own target namespace and prefix, for example `Contoso.Policies.ContosoApp.Delta1`.
+3. Add a `using` entry for the original namespace, so the new policies can use the original categories:
+
+   ```xml
+   <policyNamespaces>
+     <target prefix="contosoappdelta1" namespace="Contoso.Policies.ContosoApp.Delta1" />
+     <using prefix="contosoapp" namespace="Contoso.Policies.ContosoApp" />
+   </policyNamespaces>
+   ```
+
+4. Point `parentCategory` to the original category with the prefix: `<parentCategory ref="contosoapp:ContosoApp" />`.
+5. Create an ADML with only the strings and presentations of the new policies.
+6. Import it and create a new profile with the new settings, or add them to a separate profile.
+
+See [`Examples/3-Delta`](./Examples/3-Delta) for a complete example. After a few vendor updates this gets messy. Then it is time for option 2 and a clean `.v2`.
+
+## 🧪 Testing
+
+1. Import [`Examples/1-Original`](./Examples/1-Original) into a test tenant and create a profile with **Disable telemetry** enabled.
+2. Make a copy of [`Examples/2-NewNamespace`](./Examples/2-NewNamespace), remove the `.v2` suffix from the namespace and import it. The upload fails with a namespace error. That is the problem this guide solves.
+3. Import [`Examples/2-NewNamespace`](./Examples/2-NewNamespace) as it is. The upload works, and **Allow plugin installation** shows up in the new profile.
+4. On a test device, sync and check the values:
+
+   ```
+   reg query "HKLM\Software\Policies\Contoso\ContosoApp"
+   ```
+
+To compare your own files, run the script against the original example and diff the result with the v2 example:
+
+```powershell
+.\Set-AdmxNamespaceVersion.ps1 -AdmxPath ".\Examples\1-Original\ContosoApp.admx" -AdmlPath ".\Examples\1-Original\ContosoApp.adml" -Version 2 -OutputFolder "$env:TEMP\ADMXTest"
+```
+
+The only difference in `policyNamespaces` is the `.v2` suffix.
+
+## 📋 Requirements
+
+| Requirement | Details |
+|---|---|
+| Intune role | Policy and Profile Manager, or a custom role with the Device configurations permissions including Delete |
+| Script | Windows PowerShell 5.1 or PowerShell 7 |
+| ADMX limits | Max. 20 imported ADMX files, max. 1 MB per file, one `en-US` ADML per ADMX, no `comboBox` |
+
+## ⚠️ Good to know
+
+- **Dependencies break when you version a parent.** If another ADMX uses `using` on the namespace you change, it can no longer find it. Chrome uses the Google namespace, Firefox uses the Mozilla namespace. Version the ADMX at the end of the chain, not the parent. If the parent really needs an update, version the children too and point their `using` entry to the new namespace.
+- **Every version counts against the 20-file limit.** Delete old versions once they are no longer used.
+- **The settings are new definitions.** Reporting and exports treat the v2 profile as a different policy than the v1 profile.
+- **Check the Settings Catalog first.** Intune already has many ADMX built in, for example Google Chrome, Microsoft Edge and Office. These get updated by Microsoft, so you never have this problem with them.
+- **Don't import Windows' own ADMX files** from `C:\Windows\PolicyDefinitions` to configure them. Use the Settings Catalog. Import them only when another ADMX needs them as a dependency.
+- **Microsoft documentation:** [Import custom ADMX and ADML administrative templates into Microsoft Intune](https://learn.microsoft.com/intune/device-configuration/settings-catalog/import-custom-admx-templates#replace-existing-admx-files)
+
+## 👤 Author
+
+**Daniel Fraubaum**  
+Blog: [headsinthecloud.blog](https://headsinthecloud.blog)  
+LinkedIn: [daniel-fraubaum](https://www.linkedin.com/in/daniel-fraubaum-b352ba1aa/)
+
+Use at your own risk. Test in a pilot group before rolling out broadly.

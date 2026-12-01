@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Example delta ADMX for the UpdateImportedADMX guide (headsinthecloud.blog).
+  Carries only the policy that is new in Contoso App 1.1, with its own namespace.
+  The original ContosoApp.admx (namespace Contoso.Policies.ContosoApp) stays imported
+  and is referenced with "using", so the new policy lands in the same category.
+-->
+<policyDefinitions xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" revision="1.0" schemaVersion="1.0" xmlns="http://schemas.microsoft.com/GroupPolicy/2006/07/PolicyDefinitions">
+  <policyNamespaces>
+    <target prefix="contosoappdelta1" namespace="Contoso.Policies.ContosoApp.Delta1" />
+    <using prefix="contosoapp" namespace="Contoso.Policies.ContosoApp" />
+  </policyNamespaces>
+  <resources minRequiredRevision="1.0" />
+  <supportedOn>
+    <definitions>
+      <definition name="SUPPORTED_ContosoApp_1_1" displayName="$(string.SUPPORTED_ContosoApp_1_1)" />
+    </definitions>
+  </supportedOn>
+  <policies>
+    <policy name="AllowPluginInstall" class="Machine" displayName="$(string.AllowPluginInstall)" explainText="$(string.AllowPluginInstall_Explain)" key="Software\Policies\Contoso\ContosoApp" valueName="AllowPluginInstall">
+      <parentCategory ref="contosoapp:ContosoApp" />
+      <supportedOn ref="SUPPORTED_ContosoApp_1_1" />
+      <enabledValue>
+        <decimal value="1" />
+      </enabledValue>
+      <disabledValue>
+        <decimal value="0" />
+      </disabledValue>
+    </policy>
+  </policies>
+</policyDefinitions>

@@ -8,6 +8,7 @@ Scripts and app packages for **Microsoft Intune** from real-world projects, shar
 |---|---|
 | [🩹 Remediations](./Remediations) | Detection and remediation script pairs for **Intune Remediations** |
 | [📦 Win32Apps](./Win32Apps) | **Win32 app** packages: scripts and README, packaged with IntuneWinAppUtil |
+| [📜 ADMX](./ADMX) | Guides, scripts and example files for **custom ADMX imports** |
 
 ## 🩹 Remediations
 
@@ -32,6 +33,12 @@ More details and screenshots in the [Remediations overview](./Remediations/READM
 | App | Description |
 |---|---|
 | [🌍 Set-DeviceLanguage](./Win32Apps/Set-DeviceLanguage) | Switches the Windows 11 display language, regional format and country/region, for Autopilot and the Company Portal, with a restart reminder popup |
+
+## 📜 ADMX
+
+| Guide | Description |
+|---|---|
+| [🔁 UpdateImportedADMX](./ADMX/UpdateImportedADMX) | Update an already imported ADMX to a newer vendor version with a versioned namespace, including a script and example files |
 
 ## 🚀 How to use
 
