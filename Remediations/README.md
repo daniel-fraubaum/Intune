@@ -13,6 +13,7 @@ Detection and remediation script pairs for **Intune Remediations**. Every folder
 | [🗑️ FixDesktopDeletionRight](./FixDesktopDeletionRight) | Lets standard users delete shortcuts that installers put on the Public Desktop (only "Delete subfolders and files") | SYSTEM |
 | [🔒 FixUnquotedServicePaths](./FixUnquotedServicePaths) | Puts quotes around unquoted service paths with spaces, keeps arguments and logs old and new values | SYSTEM |
 | [🔄 RebootReminder](./RebootReminder) | Modern reboot popup with countdown after X days uptime, enforces the reboot<br><img src="RebootReminder/images/popup-dark.png" alt="RebootReminder popup in dark mode" width="360"> | SYSTEM |
+| [📼 RemoveWMPLegacy](./RemoveWMPLegacy) | Turns off the optional feature Windows Media Player Legacy, checks the feature state instead of the path and never forces a restart | SYSTEM |
 | [🔑 SecureBootCertUpdate](./SecureBootCertUpdate) | Opts in to the Microsoft managed Secure Boot certificate update, plus a detection-only check for the Windows UEFI CA 2023 | SYSTEM |
 | [🏷️ ShowFileExtensions](./ShowFileExtensions) | Shows file extensions for known file types in File Explorer | Signed-in user |
 | [👁️ ShowHiddenFiles](./ShowHiddenFiles) | Shows hidden files and folders in File Explorer, protected OS files stay hidden | Signed-in user |
