@@ -2,7 +2,7 @@
     Script:      Set-AdmxNamespaceVersion.Tests.ps1
     Author:      Daniel Fraubaum
     Blog:        https://headsinthecloud.blog
-    Version:     1.0
+    Version:     1.1
     Date:        2026-12-01
     Description: Pester 5 tests for Set-AdmxNamespaceVersion.ps1.
                  The script runs as a child process (pwsh -NoProfile -File), so exit codes and
@@ -66,6 +66,80 @@ BeforeAll {
             Prefix      = $Target.GetAttribute("prefix")
             PolicyCount = $Xml.SelectNodes("/pd:policyDefinitions/pd:policies/pd:policy", $NamespaceManager).Count
         }
+    }
+
+    function Get-DisplayNameStringIds {
+        # Independent of the script: string IDs of all policy display names and of the top-level categories.
+        # A category is top-level without parentCategory or with a parent from another namespace (prefix:name).
+        param ([string]$Path)
+        $Xml = New-Object System.Xml.XmlDocument
+        $Xml.Load($Path)
+        $NamespaceManager = New-Object System.Xml.XmlNamespaceManager($Xml.NameTable)
+        $NamespaceManager.AddNamespace("pd", $PolicyDefinitionsNamespace)
+        $Prefix = $Xml.SelectSingleNode("/pd:policyDefinitions/pd:policyNamespaces/pd:target", $NamespaceManager).GetAttribute("prefix")
+
+        $PolicyIds = New-Object System.Collections.Generic.HashSet[string]
+        foreach ($Policy in $Xml.SelectNodes("/pd:policyDefinitions/pd:policies/pd:policy", $NamespaceManager)) {
+            if ($Policy.GetAttribute("displayName") -match "^\$\(string\.(.+)\)$") {
+                [void]$PolicyIds.Add($Matches[1])
+            }
+        }
+
+        $CategoryIds = New-Object System.Collections.Generic.HashSet[string]
+        foreach ($Category in $Xml.SelectNodes("/pd:policyDefinitions/pd:categories/pd:category", $NamespaceManager)) {
+            $Parent = $Category.SelectSingleNode("pd:parentCategory", $NamespaceManager)
+            $IsTopLevel = ($null -eq $Parent) -or (($Parent.GetAttribute("ref") -split ":", 2).Count -eq 2 -and ($Parent.GetAttribute("ref") -split ":", 2)[0] -cne $Prefix)
+            if ($IsTopLevel -and $Category.GetAttribute("displayName") -match "^\$\(string\.(.+)\)$") {
+                [void]$CategoryIds.Add($Matches[1])
+            }
+        }
+
+        $AllIds = New-Object System.Collections.Generic.HashSet[string]
+        $AllIds.UnionWith($PolicyIds)
+        $AllIds.UnionWith($CategoryIds)
+        [pscustomobject]@{
+            Policy   = $PolicyIds
+            Category = $CategoryIds
+            All      = $AllIds
+        }
+    }
+
+    function Get-AdmlStrings {
+        # Returns all strings of an ADML as a case-sensitive dictionary (ID -> text)
+        param ([string]$Path)
+        $Xml = New-Object System.Xml.XmlDocument
+        $Xml.Load($Path)
+        $Strings = New-Object "System.Collections.Generic.Dictionary[string,string]"
+        foreach ($StringNode in $Xml.SelectNodes("//*[local-name()='stringTable']/*[local-name()='string']")) {
+            $Strings[$StringNode.GetAttribute("id")] = $StringNode.InnerText
+        }
+        , $Strings
+    }
+
+    function Get-AdmlPresentationXml {
+        # Returns the presentationTable of an ADML as XML text
+        param ([string]$Path)
+        $Xml = New-Object System.Xml.XmlDocument
+        $Xml.Load($Path)
+        $Table = $Xml.SelectSingleNode("//*[local-name()='presentationTable']")
+        if ($null -eq $Table) {
+            return ""
+        }
+        return $Table.OuterXml
+    }
+
+    function Get-DisplayNameSummary {
+        # Expected summary line of the script
+        param ([int]$PolicyCount, [int]$CategoryCount, [int]$Version)
+        $PolicyWord = "policies"
+        if ($PolicyCount -eq 1) {
+            $PolicyWord = "policy"
+        }
+        $CategoryWord = "categories"
+        if ($CategoryCount -eq 1) {
+            $CategoryWord = "category"
+        }
+        "Display names: $PolicyCount $PolicyWord, $CategoryCount $CategoryWord suffixed with (v$Version)"
     }
 
     function Get-ExpectedAdmxBytes {
@@ -167,8 +241,51 @@ Describe "Set-AdmxNamespaceVersion with the Contoso examples" {
             $Names | Should -Be @("ContosoApp_v2.adml", "ContosoApp_v2.admx")
         }
 
-        It "copies the ADML byte-identical" {
-            (Get-FileHash -Path $NewAdml).Hash | Should -Be (Get-FileHash -Path $SourceAdml).Hash
+        It "selects Cat_Contoso as top-level category and Cat_ContosoApp as subcategory" {
+            $Ids = Get-DisplayNameStringIds -Path $SourceAdmx
+            $Ids.Category.Contains("Cat_Contoso") | Should -BeTrue
+            $Ids.All.Contains("Cat_ContosoApp") | Should -BeFalse
+        }
+
+        It "adds (v2) to all policy display names and the top-level category" {
+            $Ids = Get-DisplayNameStringIds -Path $SourceAdmx
+            $SourceStrings = Get-AdmlStrings -Path $SourceAdml
+            $NewStrings = Get-AdmlStrings -Path $NewAdml
+            $Ids.Policy.Count | Should -BeGreaterThan 0
+            foreach ($Id in $Ids.All) {
+                $NewStrings[$Id] | Should -BeExactly ($SourceStrings[$Id] + " (v2)") -Because "string $Id"
+            }
+        }
+
+        It "leaves explain texts, enum items, supportedOn texts and subcategories unchanged" {
+            $Ids = Get-DisplayNameStringIds -Path $SourceAdmx
+            $SourceStrings = Get-AdmlStrings -Path $SourceAdml
+            $NewStrings = Get-AdmlStrings -Path $NewAdml
+            $NewStrings.Count | Should -Be $SourceStrings.Count
+            foreach ($Id in $SourceStrings.Keys) {
+                if (-not $Ids.All.Contains($Id)) {
+                    $NewStrings[$Id] | Should -BeExactly $SourceStrings[$Id] -Because "string $Id"
+                }
+            }
+        }
+
+        It "leaves the presentations unchanged" {
+            Get-AdmlPresentationXml -Path $NewAdml | Should -BeExactly (Get-AdmlPresentationXml -Path $SourceAdml)
+        }
+
+        It "changes nothing else in the ADML (byte level)" {
+            $Latin1 = [System.Text.Encoding]::GetEncoding(28591)
+            $SourceText = $Latin1.GetString([System.IO.File]::ReadAllBytes($SourceAdml))
+            $NewText = $Latin1.GetString([System.IO.File]::ReadAllBytes($NewAdml))
+            $SuffixCount = ([regex]::Matches($NewText, [regex]::Escape(" (v2)</string>"))).Count
+            $SuffixCount | Should -Be (Get-DisplayNameStringIds -Path $SourceAdmx).All.Count
+            $NewText.Replace(" (v2)</string>", "</string>") | Should -BeExactly $SourceText
+        }
+
+        It "reports the number of suffixed policies and categories" {
+            $Ids = Get-DisplayNameStringIds -Path $SourceAdmx
+            $Expected = Get-DisplayNameSummary -PolicyCount $Ids.Policy.Count -CategoryCount $Ids.Category.Count -Version 2
+            $Result.Lines | Should -Contain $Expected
         }
 
         It "changes nothing in the ADMX except the namespace attribute" {
@@ -201,6 +318,32 @@ Describe "Set-AdmxNamespaceVersion with the Contoso examples" {
             It "names the files ContosoApp_v3.admx and ContosoApp_v3.adml" {
                 $Names = @(Get-ChildItem -LiteralPath $OutputV3 -File | Select-Object -ExpandProperty Name | Sort-Object)
                 $Names | Should -Be @("ContosoApp_v3.adml", "ContosoApp_v3.admx")
+            }
+
+            It "replaces (v2) with (v3) in the display names, no double suffix" {
+                $Ids = Get-DisplayNameStringIds -Path $SourceAdmx
+                $SourceStrings = Get-AdmlStrings -Path $SourceAdml
+                $V3Strings = Get-AdmlStrings -Path (Join-Path -Path $OutputV3 -ChildPath "ContosoApp_v3.adml")
+                foreach ($Id in $Ids.All) {
+                    $V3Strings[$Id] | Should -BeExactly ($SourceStrings[$Id] + " (v3)") -Because "string $Id"
+                }
+                @($V3Strings.Values | Where-Object { $_.Contains("(v2)") }) | Should -BeNullOrEmpty
+            }
+        }
+
+        Context "With -KeepDisplayNames" {
+            BeforeAll {
+                $OutputKeep = Join-Path -Path $TestDrive -ChildPath "Contoso-v2-Keep"
+                $ResultKeep = Invoke-AdmxScript -Arguments @("-AdmxPath", $SourceAdmx, "-AdmlPath", $SourceAdml, "-Version", "2", "-OutputFolder", $OutputKeep, "-KeepDisplayNames")
+            }
+
+            It "exits with code 0 and still changes the namespace" {
+                $ResultKeep.ExitCode | Should -Be 0 -Because $ResultKeep.Text
+                (Get-AdmxInfo -Path (Join-Path -Path $OutputKeep -ChildPath "ContosoApp_v2.admx")).Namespace | Should -BeExactly "Contoso.Policies.ContosoApp.v2"
+            }
+
+            It "copies the ADML byte-identical" {
+                (Get-FileHash -Path (Join-Path -Path $OutputKeep -ChildPath "ContosoApp_v2.adml")).Hash | Should -Be (Get-FileHash -Path $SourceAdml).Hash
             }
         }
 
@@ -355,6 +498,98 @@ Describe "Set-AdmxNamespaceVersion comboBox warning" {
     }
 }
 
+# ==== Shared display name strings ====
+Describe "Set-AdmxNamespaceVersion with a display name string that is also used as explainText" {
+    BeforeAll {
+        $SharedFolder = Join-Path -Path $TestDrive -ChildPath "SharedString"
+        New-Item -ItemType Directory -Path $SharedFolder -Force | Out-Null
+
+        $SharedAdmx = @"
+<?xml version="1.0" encoding="utf-8"?>
+<policyDefinitions revision="1.0" schemaVersion="1.0" xmlns="$PolicyDefinitionsNamespace">
+  <policyNamespaces>
+    <target prefix="sharedtest" namespace="Contoso.Policies.SharedTest" />
+  </policyNamespaces>
+  <resources minRequiredRevision="1.0" />
+  <categories>
+    <category name="SharedTest" displayName="`$(string.Cat_SharedTest)" />
+  </categories>
+  <policies>
+    <policy name="Server" class="Machine" displayName="`$(string.Server)" explainText="`$(string.Server)" key="Software\Policies\Contoso\SharedTest" valueName="Server">
+      <parentCategory ref="SharedTest" />
+    </policy>
+  </policies>
+</policyDefinitions>
+"@
+
+        $SharedAdml = @"
+<?xml version="1.0" encoding="utf-8"?>
+<policyDefinitionResources revision="1.0" schemaVersion="1.0" xmlns="$PolicyDefinitionsNamespace">
+  <displayName>Shared test</displayName>
+  <description>Shared test</description>
+  <resources>
+    <stringTable>
+      <string id="Cat_SharedTest">Shared test</string>
+      <string id="Server">Server</string>
+    </stringTable>
+  </resources>
+</policyDefinitionResources>
+"@
+
+        $Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+        $SharedAdmxPath = Join-Path -Path $SharedFolder -ChildPath "Shared.admx"
+        $SharedAdmlPath = Join-Path -Path $SharedFolder -ChildPath "Shared.adml"
+        [System.IO.File]::WriteAllText($SharedAdmxPath, $SharedAdmx, $Utf8NoBom)
+        [System.IO.File]::WriteAllText($SharedAdmlPath, $SharedAdml, $Utf8NoBom)
+
+        $SharedOutput = Join-Path -Path $TestDrive -ChildPath "Shared-v2"
+        $SharedResult = Invoke-AdmxScript -Arguments @("-AdmxPath", $SharedAdmxPath, "-AdmlPath", $SharedAdmlPath, "-Version", "2", "-OutputFolder", $SharedOutput)
+    }
+
+    It "exits with code 0" {
+        $SharedResult.ExitCode | Should -Be 0 -Because $SharedResult.Text
+    }
+
+    It "warns with the string ID" {
+        @($SharedResult.Warnings | Where-Object { $_ -match "\bServer\b" }) | Should -Not -BeNullOrEmpty -Because "a WARNING line must name the string ID. Output: $($SharedResult.Text)"
+    }
+
+    It "adds the suffix only once" {
+        $Strings = Get-AdmlStrings -Path (Join-Path -Path $SharedOutput -ChildPath "Shared_v2.adml")
+        $Strings["Server"] | Should -BeExactly "Server (v2)"
+        $SharedResult.Lines | Should -Contain "Display names: 1 policy, 1 category suffixed with (v2)"
+    }
+}
+
+# ==== Contoso example 2-NewNamespace ====
+Describe "Contoso example 2-NewNamespace follows the display name rules" {
+    BeforeAll {
+        $ExampleAdmx = Join-Path -Path $ExamplesPath -ChildPath "2-NewNamespace" -AdditionalChildPath "ContosoApp_v2.admx"
+        $ExampleAdml = Join-Path -Path $ExamplesPath -ChildPath "2-NewNamespace" -AdditionalChildPath "ContosoApp_v2.adml"
+        $ExampleIds = Get-DisplayNameStringIds -Path $ExampleAdmx
+        $ExampleStrings = Get-AdmlStrings -Path $ExampleAdml
+    }
+
+    It "includes the new 1.1 policy AllowPluginInstall" {
+        $ExampleIds.Policy.Contains("AllowPluginInstall") | Should -BeTrue
+    }
+
+    It "ends every policy display name and top-level category with (v2) exactly once" {
+        foreach ($Id in $ExampleIds.All) {
+            $ExampleStrings[$Id] | Should -Match " \(v2\)$" -Because "string $Id"
+            ([regex]::Matches($ExampleStrings[$Id], "\(v\d+\)")).Count | Should -Be 1 -Because "string $Id"
+        }
+    }
+
+    It "has no version suffix in any other string" {
+        foreach ($Id in $ExampleStrings.Keys) {
+            if (-not $ExampleIds.All.Contains($Id)) {
+                $ExampleStrings[$Id] | Should -Not -Match "\(v\d+\)" -Because "string $Id"
+            }
+        }
+    }
+}
+
 # ==== Mozilla real-world test ====
 Describe "Set-AdmxNamespaceVersion with the Mozilla Firefox templates" {
     BeforeAll {
@@ -386,6 +621,7 @@ Describe "Set-AdmxNamespaceVersion with the Mozilla Firefox templates" {
 
             $FirefoxSource = Get-AdmxInfo -Path $FirefoxAdmx
             $MozillaSource = Get-AdmxInfo -Path $MozillaAdmx
+            $MozillaAdmlHashBefore = (Get-FileHash -Path $MozillaAdml).Hash
 
             $FirefoxOutput = Join-Path -Path $TestDrive -ChildPath "Firefox-v2"
             $FirefoxResult = Invoke-AdmxScript -Arguments @("-AdmxPath", $FirefoxAdmx, "-AdmlPath", $FirefoxAdml, "-Version", "2", "-OutputFolder", $FirefoxOutput)
@@ -431,6 +667,48 @@ Describe "Set-AdmxNamespaceVersion with the Mozilla Firefox templates" {
         $NewHeader    = Get-XmlHeader -Path $FirefoxNewAdmx
         $NewHeader.Declaration | Should -BeExactly $SourceHeader.Declaration
         $NewHeader.HasBom | Should -Be $SourceHeader.HasBom
+    }
+
+    It "keeps the XML declaration and the encoding of the ADML" {
+        if (-not $MozillaAvailable) { Set-ItResult -Skipped -Because $MozillaSkipReason; return }
+        $SourceHeader = Get-XmlHeader -Path $FirefoxAdml
+        $NewHeader    = Get-XmlHeader -Path $FirefoxNewAdml
+        $NewHeader.Declaration | Should -BeExactly $SourceHeader.Declaration
+        $NewHeader.HasBom | Should -Be $SourceHeader.HasBom
+    }
+
+    It "suffixes as many policy names as there are distinct policy display name IDs" {
+        if (-not $MozillaAvailable) { Set-ItResult -Skipped -Because $MozillaSkipReason; return }
+        $Ids = Get-DisplayNameStringIds -Path $FirefoxAdmx
+        $SourceStrings = Get-AdmlStrings -Path $FirefoxAdml
+        $NewStrings = Get-AdmlStrings -Path $FirefoxNewAdml
+        $Suffixed = @($Ids.Policy | Where-Object { $NewStrings[$_] -ceq ($SourceStrings[$_] + " (v2)") })
+        $Ids.Policy.Count | Should -BeGreaterThan 0
+        $Suffixed.Count | Should -Be $Ids.Policy.Count
+        $FirefoxResult.Lines | Should -Contain (Get-DisplayNameSummary -PolicyCount $Ids.Policy.Count -CategoryCount $Ids.Category.Count -Version 2)
+    }
+
+    It "suffixes the Firefox top-level category" {
+        if (-not $MozillaAvailable) { Set-ItResult -Skipped -Because $MozillaSkipReason; return }
+        $Ids = Get-DisplayNameStringIds -Path $FirefoxAdmx
+        $SourceStrings = Get-AdmlStrings -Path $FirefoxAdml
+        $NewStrings = Get-AdmlStrings -Path $FirefoxNewAdml
+        $Ids.Category.Count | Should -BeGreaterThan 0
+        foreach ($Id in $Ids.Category) {
+            $NewStrings[$Id] | Should -BeExactly ($SourceStrings[$Id] + " (v2)") -Because "category string $Id"
+        }
+    }
+
+    It "does not touch Cat_Mozilla" {
+        if (-not $MozillaAvailable) { Set-ItResult -Skipped -Because $MozillaSkipReason; return }
+        (Get-FileHash -Path $MozillaAdml).Hash | Should -Be $MozillaAdmlHashBefore
+        $MozillaCategoryIds = (Get-DisplayNameStringIds -Path $MozillaAdmx).Category
+        $MozillaCategoryIds.Count | Should -BeGreaterThan 0
+        $SourceStrings = Get-AdmlStrings -Path $FirefoxAdml
+        $NewStrings = Get-AdmlStrings -Path $FirefoxNewAdml
+        foreach ($Id in $MozillaCategoryIds) {
+            $NewStrings[$Id] | Should -BeExactly $SourceStrings[$Id] -Because "the Mozilla category string $Id belongs to mozilla.admx"
+        }
     }
 
     It "warns about the 1 MB limit exactly when a file is larger than 1 MB" {

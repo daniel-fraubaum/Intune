@@ -3,6 +3,7 @@
   Example ADML (en-US) for the UpdateImportedADMX guide (headsinthecloud.blog).
   Fictional vendor "Contoso", version 1.1 with one new policy.
   The ADML has no namespace, it only carries the new strings of version 1.1.
+  All policy names and the top-level category end with " (v2)", so the new settings are easy to find in Intune.
 -->
 <policyDefinitionResources xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" revision="1.1" schemaVersion="1.0" xmlns="http://schemas.microsoft.com/GroupPolicy/2006/07/PolicyDefinitions">
   <displayName>Contoso App</displayName>
@@ -11,19 +12,19 @@
     <stringTable>
       <string id="SUPPORTED_ContosoApp_1_0">Contoso App 1.0 or later</string>
       <string id="SUPPORTED_ContosoApp_1_1">Contoso App 1.1 or later</string>
-      <string id="Cat_Contoso">Contoso</string>
+      <string id="Cat_Contoso">Contoso (v2)</string>
       <string id="Cat_ContosoApp">Contoso App</string>
-      <string id="DisableTelemetry">Disable telemetry</string>
+      <string id="DisableTelemetry">Disable telemetry (v2)</string>
       <string id="DisableTelemetry_Explain">If you enable this setting, Contoso App sends no usage data.
 
 If you disable or do not configure this setting, Contoso App sends anonymous usage data.</string>
-      <string id="UpdateServer">Update server</string>
+      <string id="UpdateServer">Update server (v2)</string>
       <string id="UpdateServer_Explain">Sets the URL of the update server Contoso App uses.</string>
-      <string id="UpdateChannel">Update channel</string>
+      <string id="UpdateChannel">Update channel (v2)</string>
       <string id="UpdateChannel_Explain">Sets the update channel of Contoso App.</string>
       <string id="UpdateChannel_Stable">Stable</string>
       <string id="UpdateChannel_Preview">Preview</string>
-      <string id="AllowPluginInstall">Allow plugin installation</string>
+      <string id="AllowPluginInstall">Allow plugin installation (v2)</string>
       <string id="AllowPluginInstall_Explain">If you enable this setting, users can install plugins in Contoso App.
 
 If you disable this setting, users cannot install plugins.</string>

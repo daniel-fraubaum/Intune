@@ -72,14 +72,14 @@ The script:
 
 - changes the target namespace to `<namespace>.v2` (an existing `.vN` suffix is replaced, so v2 becomes v3 and not v2.v3)
 - changes only that one attribute: the prefix, formatting, comments, encoding and line endings of the ADMX stay byte for byte as they are
-- copies the ADML unchanged, because the ADML has no namespace
+- adds the suffix ` (v2)` to the display names of all policies and of the top-level categories in the ADML, so you find every v2 setting by searching for `(v2)` (an existing ` (vN)` suffix is replaced). Explain texts, options, subcategories and presentations stay unchanged. Use `-KeepDisplayNames` to copy the ADML unchanged.
 - names both files `<name>_v2.admx` and `<name>_v2.adml`, so you can tell them apart in the Intune list
 - warns about `comboBox` elements in the ADMX or ADML (not supported by Intune) and files larger than 1 MB
 - lists the `using` dependencies
 
 The original files are not changed. The output goes to a `v2` subfolder next to the ADMX, or to `-OutputFolder`.
 
-You can also do it by hand: change the `namespace` attribute of `target` and rename both files.
+You can also do it by hand: change the `namespace` attribute of `target`, add ` (v2)` to the policy names in the ADML and rename both files.
 
 ### Step 3: Import into Intune
 
@@ -89,28 +89,21 @@ You can also do it by hand: change the `namespace` attribute of `target` and ren
 
 You now see the old and the new version in the list.
 
-### Step 4: Build the new profile
+### Step 4: Migrate inside the existing profile
 
-1. **Devices** > **Manage devices** > **Configuration** > **Create** > **New policy**
-2. Platform **Windows 10 and later**, profile type **Templates** > **Imported Administrative templates (Preview)**
-3. Configure the settings from the new ADMX. They are new setting definitions, so you cannot copy the old profile. Use the old profile as a checklist.
-4. Give the profile a name with the version, for example `WIN - Chrome - Baseline - ADMX v2`.
+Every v2 setting ends with `(v2)`, so you can tell it apart from the old setting in the same profile.
 
-### Step 5: Migrate the assignments
+1. Edit the existing profile and search for `(v2)`.
+2. Set every v2 setting to the same value as the old setting. Save and sync a test device.
+3. In a second save, set the old settings (the ones without `(v2)`) to **Not configured**. This needs the **Device configurations > Delete** permission. Sync again.
+4. Check the registry on a test device (see Testing).
+5. Delete the old ADMX in **Import ADMX** once no profile uses it any more.
 
-1. Assign the new profile to a pilot group and **exclude** that group from the old profile.
-2. Check the registry on a pilot device (see Testing).
-3. Move the remaining groups the same way: include on the new profile, exclude on the old one.
-4. When no group is left on the old profile, delete the old profile.
+Alternative: build a new profile with the v2 settings and move the assignments from the old profile to the new one.
 
-Never give a device both profiles with different values. Both ADMX versions write to the same registry values, so the result depends on which policy wins on that device.
+### Step 5: Keep the files
 
-### Step 6: Clean up
-
-1. Delete the old ADMX in **Import ADMX** once no profile uses it any more.
-2. Keep the versioned files in your repository or file share, so the next update knows which version is current.
-
-Next time the vendor ships an update, run the script with `-Version 3`.
+Keep the versioned files in your repository or file share, so the next update knows which version is current. Next time the vendor ships an update, run the script with `-Version 3`. The settings then end with `(v3)`.
 
 ## 🧩 Option 3: Delta ADMX with only the new settings
 
@@ -137,7 +130,7 @@ See [`Examples/3-Delta`](./Examples/3-Delta) for a complete example. After a few
 
 1. Import [`Examples/1-Original`](./Examples/1-Original) into a test tenant and create a profile with **Disable telemetry** enabled.
 2. Make a copy of [`Examples/2-NewNamespace`](./Examples/2-NewNamespace), remove the `.v2` suffix from the namespace and import it. The upload fails with a namespace error. That is the problem this guide solves.
-3. Import [`Examples/2-NewNamespace`](./Examples/2-NewNamespace) as it is. The upload works, and **Allow plugin installation** shows up in the new profile.
+3. Import [`Examples/2-NewNamespace`](./Examples/2-NewNamespace) as it is. The upload works. Search for `(v2)` in the profile: **Allow plugin installation (v2)** is the new setting of version 1.1.
 4. On a test device, sync and check the values:
 
    ```
@@ -177,7 +170,10 @@ Invoke-Pester -Path .\Tests -Output Detailed
 
 - **Dependencies break when you version a parent.** If another ADMX uses `using` on the namespace you change, it can no longer find it. Chrome uses the Google namespace, Firefox uses the Mozilla namespace. Version the ADMX at the end of the chain, not the parent. If the parent really needs an update, version the children too and point their `using` entry to the new namespace.
 - **Every version counts against the 20-file limit.** Delete old versions once they are no longer used.
-- **The settings are new definitions.** Reporting and exports treat the v2 profile as a different policy than the v1 profile.
+- **The settings are new definitions.** Reporting and exports treat the v2 settings as different settings than the v1 settings.
+- **Profiles do not move to v2 automatically.** Importing the v2 ADMX changes nothing in your profiles. Every profile keeps the old settings until you migrate it (step 4).
+- **v1 and v2 write to the same registry values.** Setting the old setting to **Not configured** in step 3 can remove the value on the device. Test in the lab that the value is still there after step 3. Never configure different values in v1 and v2 at the same time, the result then depends on which policy wins on the device.
+- **For small vendor updates, the delta option is more pragmatic.** If the vendor only adds one or two policies, import them as a delta ADMX (option 3) and skip the migration.
 - **Check the Settings Catalog first.** Intune already has many ADMX built in, for example Google Chrome, Microsoft Edge and Office. These get updated by Microsoft, so you never have this problem with them.
 - **Don't import Windows' own ADMX files** from `C:\Windows\PolicyDefinitions` to configure them. Use the Settings Catalog. Import them only when another ADMX needs them as a dependency.
 - **Microsoft documentation:** [Import custom ADMX and ADML administrative templates into Microsoft Intune](https://learn.microsoft.com/intune/device-configuration/settings-catalog/import-custom-admx-templates#replace-existing-admx-files)
