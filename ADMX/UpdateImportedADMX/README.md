@@ -72,14 +72,16 @@ The script:
 
 - changes the target namespace to `<namespace>.v2` (an existing `.vN` suffix is replaced, so v2 becomes v3 and not v2.v3)
 - changes only that one attribute: the prefix, formatting, comments, encoding and line endings of the ADMX stay byte for byte as they are
-- adds the suffix ` (v2)` to the display names of all policies and of the top-level categories in the ADML, so you find every v2 setting by searching for `(v2)` (an existing ` (vN)` suffix is replaced). Explain texts, options, subcategories and presentations stay unchanged. Use `-KeepDisplayNames` to copy the ADML unchanged.
+- adds the suffix ` (v2)` to the display name of every policy in the ADML, so you find every v2 setting by searching for `(v2)` (an existing ` (vN)` suffix is replaced). Explain texts, options, presentations and categories stay unchanged. Use `-KeepDisplayNames` to copy the ADML unchanged.
 - names both files `<name>_v2.admx` and `<name>_v2.adml`, so you can tell them apart in the Intune list
 - warns about `comboBox` elements in the ADMX or ADML (not supported by Intune) and files larger than 1 MB
 - lists the `using` dependencies
 
+The suffix goes on the policy names only. The categories stay the same on purpose, so the old and the v2 settings show up directly below each other in the existing profile. A renamed category works too, but Intune then shows it as a separate folder (for example `Firefox (v2)` next to `Firefox`), which makes the migration harder.
+
 The original files are not changed. The output goes to a `v2` subfolder next to the ADMX, or to `-OutputFolder`.
 
-You can also do it by hand: change the `namespace` attribute of `target`, add ` (v2)` to the policy names in the ADML and rename both files.
+You can also do it by hand: change the `namespace` attribute of `target`, add ` (v2)` to the policy names in the ADML, leave the categories as they are, and rename both files.
 
 ### Step 3: Import into Intune
 
@@ -87,11 +89,19 @@ You can also do it by hand: change the `namespace` attribute of `target`, add ` 
 2. Upload `<name>_v2.admx` and `<name>_v2.adml`, language `en-US`.
 3. Select **Refresh** until the status shows **Available**.
 
-You now see the old and the new version in the list.
+You now see the old and the new version in the list. The **Version** column shows the `revision` attribute of the ADMX, so you can tell old and new apart.
+
+Never keep more than two versions of the same ADMX in the tenant: the old one and the new one. A third copy fails with this generic error message:
+
+```
+Command error, check your command query for any syntax error or concurrency issues with running commands on the storage
+```
+
+Before you upload, delete older versions and failed uploads, wait until they are gone from the list, and upload only one file at a time.
 
 ### Step 4: Migrate inside the existing profile
 
-Every v2 setting ends with `(v2)`, so you can tell it apart from the old setting in the same profile.
+Every v2 setting ends with `(v2)` and shows up directly below the old setting, in the same category of the existing profile.
 
 1. Edit the existing profile and search for `(v2)`.
 2. Set every v2 setting to the same value as the old setting. Save and sync a test device.
@@ -173,6 +183,7 @@ Invoke-Pester -Path .\Tests -Output Detailed
 - **The settings are new definitions.** Reporting and exports treat the v2 settings as different settings than the v1 settings.
 - **Profiles do not move to v2 automatically.** Importing the v2 ADMX changes nothing in your profiles. Every profile keeps the old settings until you migrate it (step 4).
 - **v1 and v2 write to the same registry values.** Setting the old setting to **Not configured** in step 3 can remove the value on the device. Test in the lab that the value is still there after step 3. Never configure different values in v1 and v2 at the same time, the result then depends on which policy wins on the device.
+- **Troubleshooting "Command error, check your command query for any syntax error or concurrency issues with running commands on the storage".** In the lab this came from a third copy of the same ADMX in the tenant. It can also show up while another upload or delete is still running. Delete the extra copies and the failed upload, wait until they are gone from the list, then upload one file at a time.
 - **For small vendor updates, the delta option is more pragmatic.** If the vendor only adds one or two policies, import them as a delta ADMX (option 3) and skip the migration.
 - **Check the Settings Catalog first.** Intune already has many ADMX built in, for example Google Chrome, Microsoft Edge and Office. These get updated by Microsoft, so you never have this problem with them.
 - **Don't import Windows' own ADMX files** from `C:\Windows\PolicyDefinitions` to configure them. Use the Settings Catalog. Import them only when another ADMX needs them as a dependency.

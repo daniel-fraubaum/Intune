@@ -2,14 +2,15 @@
     Script:      Set-AdmxNamespaceVersion.ps1
     Author:      Daniel Fraubaum
     Blog:        https://headsinthecloud.blog
-    Version:     1.2
+    Version:     1.3
     Date:        2026-12-01
     Description: Creates a versioned copy of an ADMX/ADML pair with a new target namespace
                  (for example Google.Policies.Chrome -> Google.Policies.Chrome.v2), so a newer
                  version of an already imported ADMX can be imported into Intune again.
                  In the ADMX only the namespace attribute changes. In the ADML the display names
-                 of all policies and of the top-level categories get the suffix " (v<Version>)",
-                 so the new settings are easy to find in Intune (-KeepDisplayNames turns this off).
+                 of all policies get the suffix " (v<Version>)", so the new settings are easy to find
+                 in Intune (-KeepDisplayNames turns this off). Categories stay unchanged, so old and
+                 new settings show up directly below each other in the same category.
                  All other bytes stay as they are (encoding, BOM, line endings, comments, entities).
                  The original files are not changed.
 #>
@@ -98,7 +99,6 @@ try {
     if ($null -eq $TargetNode) {
         throw "No <target> node found in policyNamespaces of $($AdmxFile.Name)"
     }
-    $TargetPrefix = $TargetNode.GetAttribute("prefix")
     $OldNamespace = $TargetNode.GetAttribute("namespace")
     $BaseNamespace = $OldNamespace -replace $VersionSuffixPattern, ""
     $NewNamespace = "$BaseNamespace.v$Version"
@@ -141,39 +141,20 @@ try {
     $NewAdmlBytes = $null
     $DisplayNameSummary = "Display names: unchanged (-KeepDisplayNames)"
     if (-not $KeepDisplayNames) {
-        # 6a: Collect the string IDs of all policy display names and of the top-level categories.
-        # A category is top-level when it has no parentCategory or a parent from another namespace (for example Mozilla:Cat_Mozilla).
-        $PolicyStringIds   = New-Object System.Collections.Generic.HashSet[string]
-        $CategoryStringIds = New-Object System.Collections.Generic.HashSet[string]
-        $RenameAttributes  = New-Object System.Collections.Generic.HashSet[System.Xml.XmlNode]
+        # 6a: Collect the string IDs of all policy display names.
+        # Categories stay unchanged on purpose, so old and new settings show up in the same category.
+        $RenameStringIds  = New-Object System.Collections.Generic.HashSet[string]
+        $RenameAttributes = New-Object System.Collections.Generic.HashSet[System.Xml.XmlNode]
 
         foreach ($PolicyNode in $AdmxXml.SelectNodes("/pd:policyDefinitions/pd:policies/pd:policy", $NamespaceManager)) {
             $DisplayNameAttribute = $PolicyNode.GetAttributeNode("displayName")
             if ($null -ne $DisplayNameAttribute -and $DisplayNameAttribute.Value -match $StringReferencePattern) {
-                [void]$PolicyStringIds.Add($Matches[1])
+                [void]$RenameStringIds.Add($Matches[1])
                 [void]$RenameAttributes.Add($DisplayNameAttribute)
             }
         }
 
-        foreach ($CategoryNode in $AdmxXml.SelectNodes("/pd:policyDefinitions/pd:categories/pd:category", $NamespaceManager)) {
-            $IsTopLevel = $true
-            $ParentNode = $CategoryNode.SelectSingleNode("pd:parentCategory", $NamespaceManager)
-            if ($null -ne $ParentNode) {
-                $ParentRef = $ParentNode.GetAttribute("ref")
-                $IsTopLevel = ($ParentRef -match "^([^:]+):" -and $Matches[1] -cne $TargetPrefix)
-            }
-            $DisplayNameAttribute = $CategoryNode.GetAttributeNode("displayName")
-            if ($IsTopLevel -and $null -ne $DisplayNameAttribute -and $DisplayNameAttribute.Value -match $StringReferencePattern) {
-                [void]$CategoryStringIds.Add($Matches[1])
-                [void]$RenameAttributes.Add($DisplayNameAttribute)
-            }
-        }
-
-        $RenameStringIds = New-Object System.Collections.Generic.HashSet[string]
-        $RenameStringIds.UnionWith($PolicyStringIds)
-        $RenameStringIds.UnionWith($CategoryStringIds)
-
-        # 6b: Warn when a display name string is also used elsewhere (explainText, item, subcategory, ...)
+        # 6b: Warn when a policy display name string is also used elsewhere (explainText, item, category, ...)
         $OtherStringIds = New-Object System.Collections.Generic.HashSet[string]
         foreach ($Attribute in $AdmxXml.SelectNodes("//@*")) {
             if (-not $RenameAttributes.Contains($Attribute) -and $Attribute.Value -match $StringReferencePattern) {
@@ -182,7 +163,7 @@ try {
         }
         foreach ($StringId in $RenameStringIds) {
             if ($OtherStringIds.Contains($StringId)) {
-                Write-Warning "String $StringId is a display name and is also used elsewhere in the ADMX (for example as explainText). The suffix$DisplayNameSuffix is added once and shows up there too."
+                Write-Warning "String $StringId is a policy display name and is also used elsewhere in the ADMX (for example as explainText). The suffix$DisplayNameSuffix is added once and shows up there too."
             }
         }
 
@@ -220,25 +201,12 @@ try {
         $NewAdmlBytes = $AdmlEncoding.GetBytes($Builder.ToString())
         Read-XmlBytes -Bytes $NewAdmlBytes | Out-Null
 
-        $RenamedPolicyCount = 0
-        $RenamedCategoryCount = 0
-        foreach ($StringId in $RenamedStringIds) {
-            if ($PolicyStringIds.Contains($StringId)) {
-                $RenamedPolicyCount++
-            }
-            else {
-                $RenamedCategoryCount++
-            }
-        }
+        $RenamedPolicyCount = $RenamedStringIds.Count
         $PolicyWord = "policies"
         if ($RenamedPolicyCount -eq 1) {
             $PolicyWord = "policy"
         }
-        $CategoryWord = "categories"
-        if ($RenamedCategoryCount -eq 1) {
-            $CategoryWord = "category"
-        }
-        $DisplayNameSummary = "Display names: $RenamedPolicyCount $PolicyWord, $RenamedCategoryCount $CategoryWord suffixed with (v$Version)"
+        $DisplayNameSummary = "Display names: $RenamedPolicyCount $PolicyWord suffixed with (v$Version)"
     }
 
     # Step 7: Build output folder and file names

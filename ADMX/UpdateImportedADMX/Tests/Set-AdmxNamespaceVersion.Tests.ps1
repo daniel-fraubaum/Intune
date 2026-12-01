@@ -2,7 +2,7 @@
     Script:      Set-AdmxNamespaceVersion.Tests.ps1
     Author:      Daniel Fraubaum
     Blog:        https://headsinthecloud.blog
-    Version:     1.1
+    Version:     1.2
     Date:        2026-12-01
     Description: Pester 5 tests for Set-AdmxNamespaceVersion.ps1.
                  The script runs as a child process (pwsh -NoProfile -File), so exit codes and
@@ -69,14 +69,13 @@ BeforeAll {
     }
 
     function Get-DisplayNameStringIds {
-        # Independent of the script: string IDs of all policy display names and of the top-level categories.
-        # A category is top-level without parentCategory or with a parent from another namespace (prefix:name).
+        # Independent of the script: string IDs of all policy display names (these get the suffix)
+        # and of all category display names (these must never change)
         param ([string]$Path)
         $Xml = New-Object System.Xml.XmlDocument
         $Xml.Load($Path)
         $NamespaceManager = New-Object System.Xml.XmlNamespaceManager($Xml.NameTable)
         $NamespaceManager.AddNamespace("pd", $PolicyDefinitionsNamespace)
-        $Prefix = $Xml.SelectSingleNode("/pd:policyDefinitions/pd:policyNamespaces/pd:target", $NamespaceManager).GetAttribute("prefix")
 
         $PolicyIds = New-Object System.Collections.Generic.HashSet[string]
         foreach ($Policy in $Xml.SelectNodes("/pd:policyDefinitions/pd:policies/pd:policy", $NamespaceManager)) {
@@ -87,20 +86,14 @@ BeforeAll {
 
         $CategoryIds = New-Object System.Collections.Generic.HashSet[string]
         foreach ($Category in $Xml.SelectNodes("/pd:policyDefinitions/pd:categories/pd:category", $NamespaceManager)) {
-            $Parent = $Category.SelectSingleNode("pd:parentCategory", $NamespaceManager)
-            $IsTopLevel = ($null -eq $Parent) -or (($Parent.GetAttribute("ref") -split ":", 2).Count -eq 2 -and ($Parent.GetAttribute("ref") -split ":", 2)[0] -cne $Prefix)
-            if ($IsTopLevel -and $Category.GetAttribute("displayName") -match "^\$\(string\.(.+)\)$") {
+            if ($Category.GetAttribute("displayName") -match "^\$\(string\.(.+)\)$") {
                 [void]$CategoryIds.Add($Matches[1])
             }
         }
 
-        $AllIds = New-Object System.Collections.Generic.HashSet[string]
-        $AllIds.UnionWith($PolicyIds)
-        $AllIds.UnionWith($CategoryIds)
         [pscustomobject]@{
             Policy   = $PolicyIds
             Category = $CategoryIds
-            All      = $AllIds
         }
     }
 
@@ -130,16 +123,12 @@ BeforeAll {
 
     function Get-DisplayNameSummary {
         # Expected summary line of the script
-        param ([int]$PolicyCount, [int]$CategoryCount, [int]$Version)
+        param ([int]$PolicyCount, [int]$Version)
         $PolicyWord = "policies"
         if ($PolicyCount -eq 1) {
             $PolicyWord = "policy"
         }
-        $CategoryWord = "categories"
-        if ($CategoryCount -eq 1) {
-            $CategoryWord = "category"
-        }
-        "Display names: $PolicyCount $PolicyWord, $CategoryCount $CategoryWord suffixed with (v$Version)"
+        "Display names: $PolicyCount $PolicyWord suffixed with (v$Version)"
     }
 
     function Get-ExpectedAdmxBytes {
@@ -241,29 +230,34 @@ Describe "Set-AdmxNamespaceVersion with the Contoso examples" {
             $Names | Should -Be @("ContosoApp_v2.adml", "ContosoApp_v2.admx")
         }
 
-        It "selects Cat_Contoso as top-level category and Cat_ContosoApp as subcategory" {
+        It "leaves all category strings unchanged (Cat_Contoso and Cat_ContosoApp)" {
             $Ids = Get-DisplayNameStringIds -Path $SourceAdmx
+            $SourceStrings = Get-AdmlStrings -Path $SourceAdml
+            $NewStrings = Get-AdmlStrings -Path $NewAdml
             $Ids.Category.Contains("Cat_Contoso") | Should -BeTrue
-            $Ids.All.Contains("Cat_ContosoApp") | Should -BeFalse
+            $Ids.Category.Contains("Cat_ContosoApp") | Should -BeTrue
+            foreach ($Id in $Ids.Category) {
+                $NewStrings[$Id] | Should -BeExactly $SourceStrings[$Id] -Because "category string $Id"
+            }
         }
 
-        It "adds (v2) to all policy display names and the top-level category" {
+        It "adds (v2) to all policy display names" {
             $Ids = Get-DisplayNameStringIds -Path $SourceAdmx
             $SourceStrings = Get-AdmlStrings -Path $SourceAdml
             $NewStrings = Get-AdmlStrings -Path $NewAdml
             $Ids.Policy.Count | Should -BeGreaterThan 0
-            foreach ($Id in $Ids.All) {
+            foreach ($Id in $Ids.Policy) {
                 $NewStrings[$Id] | Should -BeExactly ($SourceStrings[$Id] + " (v2)") -Because "string $Id"
             }
         }
 
-        It "leaves explain texts, enum items, supportedOn texts and subcategories unchanged" {
+        It "leaves explain texts, enum items, supportedOn texts and categories unchanged" {
             $Ids = Get-DisplayNameStringIds -Path $SourceAdmx
             $SourceStrings = Get-AdmlStrings -Path $SourceAdml
             $NewStrings = Get-AdmlStrings -Path $NewAdml
             $NewStrings.Count | Should -Be $SourceStrings.Count
             foreach ($Id in $SourceStrings.Keys) {
-                if (-not $Ids.All.Contains($Id)) {
+                if (-not $Ids.Policy.Contains($Id)) {
                     $NewStrings[$Id] | Should -BeExactly $SourceStrings[$Id] -Because "string $Id"
                 }
             }
@@ -278,13 +272,13 @@ Describe "Set-AdmxNamespaceVersion with the Contoso examples" {
             $SourceText = $Latin1.GetString([System.IO.File]::ReadAllBytes($SourceAdml))
             $NewText = $Latin1.GetString([System.IO.File]::ReadAllBytes($NewAdml))
             $SuffixCount = ([regex]::Matches($NewText, [regex]::Escape(" (v2)</string>"))).Count
-            $SuffixCount | Should -Be (Get-DisplayNameStringIds -Path $SourceAdmx).All.Count
+            $SuffixCount | Should -Be (Get-DisplayNameStringIds -Path $SourceAdmx).Policy.Count
             $NewText.Replace(" (v2)</string>", "</string>") | Should -BeExactly $SourceText
         }
 
-        It "reports the number of suffixed policies and categories" {
+        It "reports the number of suffixed policies" {
             $Ids = Get-DisplayNameStringIds -Path $SourceAdmx
-            $Expected = Get-DisplayNameSummary -PolicyCount $Ids.Policy.Count -CategoryCount $Ids.Category.Count -Version 2
+            $Expected = Get-DisplayNameSummary -PolicyCount $Ids.Policy.Count -Version 2
             $Result.Lines | Should -Contain $Expected
         }
 
@@ -324,7 +318,7 @@ Describe "Set-AdmxNamespaceVersion with the Contoso examples" {
                 $Ids = Get-DisplayNameStringIds -Path $SourceAdmx
                 $SourceStrings = Get-AdmlStrings -Path $SourceAdml
                 $V3Strings = Get-AdmlStrings -Path (Join-Path -Path $OutputV3 -ChildPath "ContosoApp_v3.adml")
-                foreach ($Id in $Ids.All) {
+                foreach ($Id in $Ids.Policy) {
                     $V3Strings[$Id] | Should -BeExactly ($SourceStrings[$Id] + " (v3)") -Because "string $Id"
                 }
                 @($V3Strings.Values | Where-Object { $_.Contains("(v2)") }) | Should -BeNullOrEmpty
@@ -557,7 +551,8 @@ Describe "Set-AdmxNamespaceVersion with a display name string that is also used 
     It "adds the suffix only once" {
         $Strings = Get-AdmlStrings -Path (Join-Path -Path $SharedOutput -ChildPath "Shared_v2.adml")
         $Strings["Server"] | Should -BeExactly "Server (v2)"
-        $SharedResult.Lines | Should -Contain "Display names: 1 policy, 1 category suffixed with (v2)"
+        $Strings["Cat_SharedTest"] | Should -BeExactly "Shared test"
+        $SharedResult.Lines | Should -Contain "Display names: 1 policy suffixed with (v2)"
     }
 }
 
@@ -574,16 +569,17 @@ Describe "Contoso example 2-NewNamespace follows the display name rules" {
         $ExampleIds.Policy.Contains("AllowPluginInstall") | Should -BeTrue
     }
 
-    It "ends every policy display name and top-level category with (v2) exactly once" {
-        foreach ($Id in $ExampleIds.All) {
+    It "ends every policy display name with (v2) exactly once" {
+        foreach ($Id in $ExampleIds.Policy) {
             $ExampleStrings[$Id] | Should -Match " \(v2\)$" -Because "string $Id"
             ([regex]::Matches($ExampleStrings[$Id], "\(v\d+\)")).Count | Should -Be 1 -Because "string $Id"
         }
     }
 
-    It "has no version suffix in any other string" {
+    It "has no version suffix in any other string, including Cat_Contoso" {
+        $ExampleStrings["Cat_Contoso"] | Should -BeExactly "Contoso"
         foreach ($Id in $ExampleStrings.Keys) {
-            if (-not $ExampleIds.All.Contains($Id)) {
+            if (-not $ExampleIds.Policy.Contains($Id)) {
                 $ExampleStrings[$Id] | Should -Not -Match "\(v\d+\)" -Because "string $Id"
             }
         }
@@ -685,17 +681,18 @@ Describe "Set-AdmxNamespaceVersion with the Mozilla Firefox templates" {
         $Suffixed = @($Ids.Policy | Where-Object { $NewStrings[$_] -ceq ($SourceStrings[$_] + " (v2)") })
         $Ids.Policy.Count | Should -BeGreaterThan 0
         $Suffixed.Count | Should -Be $Ids.Policy.Count
-        $FirefoxResult.Lines | Should -Contain (Get-DisplayNameSummary -PolicyCount $Ids.Policy.Count -CategoryCount $Ids.Category.Count -Version 2)
+        $FirefoxResult.Lines | Should -Contain (Get-DisplayNameSummary -PolicyCount $Ids.Policy.Count -Version 2)
     }
 
-    It "suffixes the Firefox top-level category" {
+    It "leaves all Firefox category strings unchanged, including the top-level category" {
         if (-not $MozillaAvailable) { Set-ItResult -Skipped -Because $MozillaSkipReason; return }
         $Ids = Get-DisplayNameStringIds -Path $FirefoxAdmx
         $SourceStrings = Get-AdmlStrings -Path $FirefoxAdml
         $NewStrings = Get-AdmlStrings -Path $FirefoxNewAdml
         $Ids.Category.Count | Should -BeGreaterThan 0
+        $Ids.Category.Contains("firefox") | Should -BeTrue
         foreach ($Id in $Ids.Category) {
-            $NewStrings[$Id] | Should -BeExactly ($SourceStrings[$Id] + " (v2)") -Because "category string $Id"
+            $NewStrings[$Id] | Should -BeExactly $SourceStrings[$Id] -Because "category string $Id"
         }
     }
 
