@@ -23,6 +23,7 @@ Scripts and app packages for **Microsoft Intune** from real-world projects, shar
 | [🔒 FixUnquotedServicePaths](./Remediations/FixUnquotedServicePaths) | Puts quotes around unquoted service paths with spaces |
 | [🔄 RebootReminder](./Remediations/RebootReminder) | Modern reboot popup with countdown after X days uptime, enforces the reboot |
 | [📼 RemoveWMPLegacy](./Remediations/RemoveWMPLegacy) | Turns off the optional feature Windows Media Player Legacy, without a forced restart |
+| [📘 RestrictChmToIntranet](./Remediations/RestrictChmToIntranet) | Limits HTML Help (.chm) files to the local computer and the Local intranet zone |
 | [🔑 SecureBootCertUpdate](./Remediations/SecureBootCertUpdate) | Opts in to the Microsoft managed Secure Boot certificate update and checks for the Windows UEFI CA 2023 |
 | [🏷️ ShowFileExtensions](./Remediations/ShowFileExtensions) | Shows file extensions for known file types in File Explorer |
 | [👁️ ShowHiddenFiles](./Remediations/ShowHiddenFiles) | Shows hidden files and folders in File Explorer |
