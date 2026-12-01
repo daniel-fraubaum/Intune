@@ -14,6 +14,7 @@ This folder has the step-by-step guide, a small PowerShell script that creates t
 | [`Examples/1-Original`](./Examples/1-Original) | Contoso App 1.0, the version that is already imported |
 | [`Examples/2-NewNamespace`](./Examples/2-NewNamespace) | Contoso App 1.1 with the namespace suffix `.v2` (the workaround) |
 | [`Examples/3-Delta`](./Examples/3-Delta) | Only the new policy of Contoso App 1.1 as a separate delta ADMX |
+| [`Tests/Set-AdmxNamespaceVersion.Tests.ps1`](./Tests/Set-AdmxNamespaceVersion.Tests.ps1) | Pester tests for the script, with the Contoso examples and the Mozilla Firefox templates as a real-world test |
 
 Contoso is a fictional vendor. The examples have no dependency on `Windows.admx`, so you can import them into a test tenant as they are.
 
@@ -70,10 +71,10 @@ Run the script:
 The script:
 
 - changes the target namespace to `<namespace>.v2` (an existing `.vN` suffix is replaced, so v2 becomes v3 and not v2.v3)
-- keeps the prefix, the formatting and the comments of the ADMX
+- changes only that one attribute: the prefix, formatting, comments, encoding and line endings of the ADMX stay byte for byte as they are
 - copies the ADML unchanged, because the ADML has no namespace
 - names both files `<name>_v2.admx` and `<name>_v2.adml`, so you can tell them apart in the Intune list
-- warns about `comboBox` elements (not supported by Intune) and files larger than 1 MB
+- warns about `comboBox` elements in the ADMX or ADML (not supported by Intune) and files larger than 1 MB
 - lists the `using` dependencies
 
 The original files are not changed. The output goes to a `v2` subfolder next to the ADMX, or to `-OutputFolder`.
@@ -150,6 +151,19 @@ To compare your own files, run the script against the original example and diff 
 ```
 
 The only difference in `policyNamespaces` is the `.v2` suffix.
+
+## ✅ Running the tests
+
+The script comes with Pester tests. Run them from this folder:
+
+```powershell
+Invoke-Pester -Path .\Tests -Output Detailed
+```
+
+- You need **Pester 5** or newer: `Install-Module Pester -MinimumVersion 5.0 -Scope CurrentUser -Force` (on Windows add `-SkipPublisherCheck`, because Windows ships the old Pester 3.4).
+- The tests run the script as a separate `pwsh` process and write all output to the Pester `TestDrive`. Your files are not changed.
+- The **Mozilla tests need internet access.** They download the Firefox templates from the [mozilla/policy-templates](https://github.com/mozilla/policy-templates) repository. Without a connection they are skipped, not failed.
+- On Windows, one test also runs the script in Windows PowerShell 5.1 and compares the result. It is skipped on macOS and Linux.
 
 ## 📋 Requirements
 
