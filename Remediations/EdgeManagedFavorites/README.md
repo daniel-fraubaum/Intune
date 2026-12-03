@@ -32,7 +32,7 @@ This package deploys Microsoft Edge managed favorites from **several independent
 | | HKLM variant | HKCU variant |
 |---|---|---|
 | Who gets which favorites | Every user on the device gets all sets assigned to the device | Every user gets only the sets assigned to that user |
-| Scripts | One pair per set:<br>`Detect_EdgeManagedFavorites_HKLM.ps1`<br>`Remediate_EdgeManagedFavorites_HKLM.ps1` | One **set pair** per set:<br>`Detect_EdgeManagedFavorites_HKCU_Set.ps1`<br>`Remediate_EdgeManagedFavorites_HKCU_Set.ps1`<br><br>Plus **one merge pair**:<br>`Detect_EdgeManagedFavorites_HKCU_Merge.ps1`<br>`Remediate_EdgeManagedFavorites_HKCU_Merge.ps1` |
+| Scripts | One pair per set:<br>`EdgeManagedFavorites_HKLM_Detection.ps1`<br>`EdgeManagedFavorites_HKLM_Remediation.ps1` | One **set pair** per set:<br>`EdgeManagedFavorites_HKCU_Set_Detection.ps1`<br>`EdgeManagedFavorites_HKCU_Set_Remediation.ps1`<br><br>Plus **one merge pair**:<br>`EdgeManagedFavorites_HKCU_Merge_Detection.ps1`<br>`EdgeManagedFavorites_HKCU_Merge_Remediation.ps1` |
 | Runs as | SYSTEM | Set pair: the signed-in user<br>Merge pair: SYSTEM |
 | Assign to | Device groups | Set pair: user groups<br>Merge pair: device groups |
 | Staging key | `HKLM:\SOFTWARE\CompanyName\EdgeManagedFavorites` | `HKCU:\Software\CompanyName\EdgeManagedFavorites` of every user |
@@ -46,8 +46,8 @@ This package deploys Microsoft Edge managed favorites from **several independent
 
 | Step | Script | What happens |
 |---|---|---|
-| 1 | Detect | `Detect_EdgeManagedFavorites_HKLM.ps1` checks that this set is present and current in the staging key (favorites, top level name, refresh not due), or absent with `$RemoveSet = $true`. It also checks that no stale set is waiting for cleanup and that the Edge device policy matches the merged result of all sets. Exit `0` if everything matches, otherwise `1`. Changes nothing |
-| 2 | Remediate | `Remediate_EdgeManagedFavorites_HKLM.ps1` takes the global mutex (waits up to 2 minutes), writes or removes this set, removes stale sets of other remediations, merges all sets and writes the Edge device policy value. Removes the value if no favorites are left |
+| 1 | Detect | `EdgeManagedFavorites_HKLM_Detection.ps1` checks that this set is present and current in the staging key (favorites, top level name, refresh not due), or absent with `$RemoveSet = $true`. It also checks that no stale set is waiting for cleanup and that the Edge device policy matches the merged result of all sets. Exit `0` if everything matches, otherwise `1`. Changes nothing |
+| 2 | Remediate | `EdgeManagedFavorites_HKLM_Remediation.ps1` takes the global mutex (waits up to 2 minutes), writes or removes this set, removes stale sets of other remediations, merges all sets and writes the Edge device policy value. Removes the value if no favorites are left |
 
 Both HKLM scripts fail with a clear message (exit `1`) when they run in 32-bit PowerShell or when `$RegistryBasePath` does not start with `HKLM:\SOFTWARE\`.
 
@@ -57,14 +57,14 @@ The HKCU variant always consists of **one merge remediation** plus **one set rem
 
 | Step | Script | What happens |
 |---|---|---|
-| 1 | Detect (set) | `Detect_EdgeManagedFavorites_HKCU_Set.ps1` runs as the signed-in user. Exit `0` if this set is present and current in the staging key of the user (or absent with `$RemoveSet = $true`), otherwise `1`. Changes nothing. Does not check the Edge policy, that is the job of the merge remediation |
-| 2 | Remediate (set) | `Remediate_EdgeManagedFavorites_HKCU_Set.ps1` runs as the signed-in user. Writes or removes this set in `HKCU:\<RegistryBasePath>\Sets\<SetName>`. Writes `LastUpdated` last, so the merge remediation only picks up a complete set. Never writes the Edge policy. Fails with a clear message when it runs as SYSTEM by mistake |
-| 3 | Detect (merge) | `Detect_EdgeManagedFavorites_HKCU_Merge.ps1` runs as SYSTEM. Exit `0` if the Edge user policy of every loaded user profile matches the merged sets of that user and no stale set is waiting for cleanup. Exit `0` if no user is signed in. Otherwise `1`. Changes nothing |
-| 4 | Remediate (merge) | `Remediate_EdgeManagedFavorites_HKCU_Merge.ps1` runs as SYSTEM and takes the global mutex. For every loaded user profile it removes stale sets and writes the merged Edge user policy. Exit `1` if a single profile fails, the failed profile is named in the output and the other profiles are still updated |
+| 1 | Detect (set) | `EdgeManagedFavorites_HKCU_Set_Detection.ps1` runs as the signed-in user. Exit `0` if this set is present and current in the staging key of the user (or absent with `$RemoveSet = $true`), otherwise `1`. Changes nothing. Does not check the Edge policy, that is the job of the merge remediation |
+| 2 | Remediate (set) | `EdgeManagedFavorites_HKCU_Set_Remediation.ps1` runs as the signed-in user. Writes or removes this set in `HKCU:\<RegistryBasePath>\Sets\<SetName>`. Writes `LastUpdated` last, so the merge remediation only picks up a complete set. Never writes the Edge policy. Fails with a clear message when it runs as SYSTEM by mistake |
+| 3 | Detect (merge) | `EdgeManagedFavorites_HKCU_Merge_Detection.ps1` runs as SYSTEM. Exit `0` if the Edge user policy of every loaded user profile matches the merged sets of that user and no stale set is waiting for cleanup. Exit `0` if no user is signed in. Otherwise `1`. Changes nothing |
+| 4 | Remediate (merge) | `EdgeManagedFavorites_HKCU_Merge_Remediation.ps1` runs as SYSTEM and takes the global mutex. For every loaded user profile it removes stale sets and writes the merged Edge user policy. Exit `1` if a single profile fails, the failed profile is named in the output and the other profiles are still updated |
 
 | | Merge remediation | Set remediation |
 |---|---|---|
-| Scripts | `Detect_EdgeManagedFavorites_HKCU_Merge.ps1`<br>`Remediate_EdgeManagedFavorites_HKCU_Merge.ps1` | `Detect_EdgeManagedFavorites_HKCU_Set.ps1`<br>`Remediate_EdgeManagedFavorites_HKCU_Set.ps1` |
+| Scripts | `EdgeManagedFavorites_HKCU_Merge_Detection.ps1`<br>`EdgeManagedFavorites_HKCU_Merge_Remediation.ps1` | `EdgeManagedFavorites_HKCU_Set_Detection.ps1`<br>`EdgeManagedFavorites_HKCU_Set_Remediation.ps1` |
 | How many | **Exactly one** in the tenant | **One per group of favorites**, also for the favorites that everyone gets |
 | Contains favorites | No, it only has path parameters | Yes, `$Favorites` of this set |
 | Runs as | SYSTEM | The signed-in user |
@@ -298,8 +298,8 @@ One remediation per favorites set:
 
 | Setting | Value |
 |---|---|
-| Detection script file | `Detect_EdgeManagedFavorites_HKLM.ps1` |
-| Remediation script file | `Remediate_EdgeManagedFavorites_HKLM.ps1` |
+| Detection script file | `EdgeManagedFavorites_HKLM_Detection.ps1` |
+| Remediation script file | `EdgeManagedFavorites_HKLM_Remediation.ps1` |
 | Run this script using the logged-on credentials | No (SYSTEM) |
 | Enforce script signature check | No |
 | Run script in 64-bit PowerShell | Yes |
@@ -312,8 +312,8 @@ One remediation per favorites set:
 
 | Setting | Value |
 |---|---|
-| Detection script file | `Detect_EdgeManagedFavorites_HKCU_Set.ps1` |
-| Remediation script file | `Remediate_EdgeManagedFavorites_HKCU_Set.ps1` |
+| Detection script file | `EdgeManagedFavorites_HKCU_Set_Detection.ps1` |
+| Remediation script file | `EdgeManagedFavorites_HKCU_Set_Remediation.ps1` |
 | Run this script using the logged-on credentials | Yes (signed-in user) |
 | Enforce script signature check | No |
 | Run script in 64-bit PowerShell | Yes |
@@ -326,8 +326,8 @@ One remediation per favorites set:
 
 | Setting | Value |
 |---|---|
-| Detection script file | `Detect_EdgeManagedFavorites_HKCU_Merge.ps1` |
-| Remediation script file | `Remediate_EdgeManagedFavorites_HKCU_Merge.ps1` |
+| Detection script file | `EdgeManagedFavorites_HKCU_Merge_Detection.ps1` |
+| Remediation script file | `EdgeManagedFavorites_HKCU_Merge_Remediation.ps1` |
 | Run this script using the logged-on credentials | No (SYSTEM) |
 | Enforce script signature check | No |
 | Run script in 64-bit PowerShell | Yes |
@@ -353,11 +353,11 @@ Repeat the set remediation for every favorites set with its own `$SetName`, the 
 1. Copy the scripts to `C:\Temp` on a test device. Run the detection as SYSTEM with [PsExec](https://learn.microsoft.com/sysinternals/downloads/psexec) from an elevated prompt:
 
    ```
-   psexec -s C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Temp\Detect_EdgeManagedFavorites_HKLM.ps1
+   psexec -s C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Temp\EdgeManagedFavorites_HKLM_Detection.ps1
    ```
 
    On a fresh device it returns `Not compliant: set "General" missing; ...`.
-2. Run `Remediate_EdgeManagedFavorites_HKLM.ps1` the same way.
+2. Run `EdgeManagedFavorites_HKLM_Remediation.ps1` the same way.
 3. Check the set and the policy:
 
    ```
@@ -373,7 +373,7 @@ Repeat the set remediation for every favorites set with its own `$SetName`, the 
 1. Sign in with a normal user account. Run the set remediation in a normal (not elevated) PowerShell:
 
    ```
-   powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Temp\Remediate_EdgeManagedFavorites_HKCU_Set.ps1
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Temp\EdgeManagedFavorites_HKCU_Set_Remediation.ps1
    ```
 
    It returns `Set "General" written for <user>. The merge remediation applies it to Edge on its next run.`
@@ -386,11 +386,11 @@ Repeat the set remediation for every favorites set with its own `$SetName`, the 
 3. From an elevated prompt run the merge remediation as SYSTEM:
 
    ```
-   psexec -s C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Temp\Remediate_EdgeManagedFavorites_HKCU_Merge.ps1
+   psexec -s C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Temp\EdgeManagedFavorites_HKCU_Merge_Remediation.ps1
    ```
 
 4. As the user, check the policy: `reg query "HKCU\Software\Policies\Microsoft\Edge" /v ManagedFavorites`. In `edge://policy` the value shows "Applies to" **Current user**.
-5. Run `Detect_EdgeManagedFavorites_HKCU_Merge.ps1` with `psexec -s`. It returns `Compliant: user profiles: <user> (General).`
+5. Run `EdgeManagedFavorites_HKCU_Merge_Detection.ps1` with `psexec -s`. It returns `Compliant: user profiles: <user> (General).`
 
 ## 📝 Logging
 

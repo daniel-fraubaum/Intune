@@ -65,8 +65,8 @@ Intune admin center > **Devices** > **Scripts and remediations** > **Remediation
 
 | Setting | Value |
 |---|---|
-| Detection script file | `Detect_CompanyPortalSearchShortcut.ps1` |
-| Remediation script file | `Remediate_CompanyPortalSearchShortcut.ps1` |
+| Detection script file | `CompanyPortalSearchShortcut_Detection.ps1` |
+| Remediation script file | `CompanyPortalSearchShortcut_Remediation.ps1` |
 | Run this script using the logged-on credentials | No (SYSTEM) |
 | Enforce script signature check | No |
 | Run script in 64-bit PowerShell | Yes |
@@ -78,11 +78,11 @@ Intune admin center > **Devices** > **Scripts and remediations** > **Remediation
 1. Run the remediation as SYSTEM with [PsExec](https://learn.microsoft.com/sysinternals/downloads/psexec) from an elevated prompt:
 
    ```
-   psexec -s C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Temp\Remediate_CompanyPortalSearchShortcut.ps1
+   psexec -s C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Temp\CompanyPortalSearchShortcut_Remediation.ps1
    ```
 
 2. Check that `%ProgramData%\Microsoft\Windows\Start Menu\Programs\Intune Company Portal.lnk` and `%ProgramFiles%\CompanyName\CompanyPortalSearchShortcut\CompanyPortal.ico` exist.
-3. Run `Detect_CompanyPortalSearchShortcut.ps1` the same way. It returns `Compliant: ... present and correct`.
+3. Run `CompanyPortalSearchShortcut_Detection.ps1` the same way. It returns `Compliant: ... present and correct`.
 4. Type `company`, `intune` or `portal` in Start search. The Company Portal shows up with its own icon and opens on click.
 
 ## 📝 Logging

@@ -25,7 +25,7 @@ Detection and remediation script pairs for **Intune Remediations**. Every folder
 ## 🚀 Deployment basics
 
 1. Intune admin center > **Devices** > **Scripts and remediations** > **Remediations** > **Create**
-2. Upload `Detect_<Name>.ps1` as detection script and `Remediate_<Name>.ps1` as remediation script.
+2. Upload `<Name>_Detection.ps1` as detection script and `<Name>_Remediation.ps1` as remediation script. Packages with more than one pair add the pair name, for example `<Name>_<Pair>_Detection.ps1`, so the files of a pair stay next to each other.
 3. Use the settings from the README of the package. Unless noted otherwise: logged-on credentials **No** (SYSTEM), signature check **No**, 64-bit PowerShell **Yes**, schedule **Daily**.
 4. Adjust the **Parameters** block at the top of the scripts first. Values that must be the same in both scripts are marked in the README.
    Every package that stores something on the device uses `$CompanyName` (default `CompanyName`). Set it to your company name, the scripts then use `HKLM:\SOFTWARE\<CompanyName>\<Package>` and `%ProgramFiles%\<CompanyName>\<Package>`.

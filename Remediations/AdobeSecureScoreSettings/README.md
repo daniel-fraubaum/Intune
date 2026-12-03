@@ -69,8 +69,8 @@ Intune admin center > **Devices** > **Scripts and remediations** > **Remediation
 
 | Setting | Value |
 |---|---|
-| Detection script file | `Detect_AdobeSecureScoreSettings.ps1` |
-| Remediation script file | `Remediate_AdobeSecureScoreSettings.ps1` |
+| Detection script file | `AdobeSecureScoreSettings_Detection.ps1` |
+| Remediation script file | `AdobeSecureScoreSettings_Remediation.ps1` |
 | Run this script using the logged-on credentials | No (SYSTEM) |
 | Enforce script signature check | No |
 | Run script in 64-bit PowerShell | Yes |
@@ -79,7 +79,7 @@ Intune admin center > **Devices** > **Scripts and remediations** > **Remediation
 
 ## 🧪 Testing
 
-1. Run `Remediate_AdobeSecureScoreSettings.ps1` in an elevated 64-bit PowerShell.
+1. Run `AdobeSecureScoreSettings_Remediation.ps1` in an elevated 64-bit PowerShell.
 2. Check the values:
 
    ```
@@ -87,7 +87,7 @@ Intune admin center > **Devices** > **Scripts and remediations** > **Remediation
    reg query "HKLM\SOFTWARE\Policies\Adobe\Adobe Acrobat\DC\FeatureLockDown"
    ```
 
-3. Run `Detect_AdobeSecureScoreSettings.ps1`. It returns `Compliant: all 5 Adobe lockdown values are set`.
+3. Run `AdobeSecureScoreSettings_Detection.ps1`. It returns `Compliant: all 5 Adobe lockdown values are set`.
 4. In Reader or Acrobat, **Preferences > Security (Enhanced) > Enable Protected Mode at startup** is checked and greyed out. **Preferences > JavaScript > Enable Acrobat JavaScript** is unchecked and greyed out.
 
 Secure Score and the Defender recommendations update with a delay after the values are set.

@@ -45,8 +45,8 @@ Intune admin center > **Devices** > **Scripts and remediations** > **Remediation
 
 | Setting | Value |
 |---|---|
-| Detection script file | `Detect_ShowHiddenFiles.ps1` |
-| Remediation script file | `Remediate_ShowHiddenFiles.ps1` |
+| Detection script file | `ShowHiddenFiles_Detection.ps1` |
+| Remediation script file | `ShowHiddenFiles_Remediation.ps1` |
 | Run this script using the logged-on credentials | Yes (signed-in user) |
 | Enforce script signature check | No |
 | Run script in 64-bit PowerShell | Yes |
@@ -55,7 +55,7 @@ Intune admin center > **Devices** > **Scripts and remediations** > **Remediation
 
 ## 🧪 Testing
 
-1. Sign in as a standard user and run `Remediate_ShowHiddenFiles.ps1` in a normal (not elevated) PowerShell.
+1. Sign in as a standard user and run `ShowHiddenFiles_Remediation.ps1` in a normal (not elevated) PowerShell.
 2. Check the value:
 
    ```
@@ -63,7 +63,7 @@ Intune admin center > **Devices** > **Scripts and remediations** > **Remediation
    ```
 
    It shows `0x1`.
-3. Run `Detect_ShowHiddenFiles.ps1`. It returns `Compliant: Hidden is 1`.
+3. Run `ShowHiddenFiles_Detection.ps1`. It returns `Compliant: Hidden is 1`.
 4. Open File Explorer (or press **F5** in an open window) and browse to `%USERPROFILE%`. The `AppData` folder is visible.
 
 ## 📝 Logging

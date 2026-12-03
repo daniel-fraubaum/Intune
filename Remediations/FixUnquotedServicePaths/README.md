@@ -62,8 +62,8 @@ Intune admin center > **Devices** > **Scripts and remediations** > **Remediation
 
 | Setting | Value |
 |---|---|
-| Detection script file | `Detect_FixUnquotedServicePaths.ps1` |
-| Remediation script file | `Remediate_FixUnquotedServicePaths.ps1` |
+| Detection script file | `FixUnquotedServicePaths_Detection.ps1` |
+| Remediation script file | `FixUnquotedServicePaths_Remediation.ps1` |
 | Run this script using the logged-on credentials | No (SYSTEM) |
 | Enforce script signature check | No |
 | Run script in 64-bit PowerShell | Yes |
@@ -83,13 +83,13 @@ Intune admin center > **Devices** > **Scripts and remediations** > **Remediation
 2. Run the detection as SYSTEM with [PsExec](https://learn.microsoft.com/sysinternals/downloads/psexec) from an elevated prompt. It returns `Not compliant` and lists `TestUnquoted`:
 
    ```
-   psexec -s C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Temp\Detect_FixUnquotedServicePaths.ps1
+   psexec -s C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Temp\FixUnquotedServicePaths_Detection.ps1
    ```
 
 3. Run the remediation the same way:
 
    ```
-   psexec -s C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Temp\Remediate_FixUnquotedServicePaths.ps1
+   psexec -s C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Temp\FixUnquotedServicePaths_Remediation.ps1
    ```
 
 4. Check the value. It is now `"C:\Program Files\Test App\test.exe" -k`:

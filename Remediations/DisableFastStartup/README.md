@@ -58,8 +58,8 @@ Intune admin center > **Devices** > **Scripts and remediations** > **Remediation
 
 | Setting | Value |
 |---|---|
-| Detection script file | `Detect_DisableFastStartup.ps1` |
-| Remediation script file | `Remediate_DisableFastStartup.ps1` |
+| Detection script file | `DisableFastStartup_Detection.ps1` |
+| Remediation script file | `DisableFastStartup_Remediation.ps1` |
 | Run this script using the logged-on credentials | No (SYSTEM) |
 | Enforce script signature check | No |
 | Run script in 64-bit PowerShell | Yes |
@@ -68,7 +68,7 @@ Intune admin center > **Devices** > **Scripts and remediations** > **Remediation
 
 ## 🧪 Testing
 
-1. Run `Remediate_DisableFastStartup.ps1` in an elevated PowerShell.
+1. Run `DisableFastStartup_Remediation.ps1` in an elevated PowerShell.
 2. Check the value:
 
    ```
@@ -76,7 +76,7 @@ Intune admin center > **Devices** > **Scripts and remediations** > **Remediation
    ```
 
    It shows `0x0`.
-3. Run `Detect_DisableFastStartup.ps1`. It returns `Compliant: HiberbootEnabled is 0`.
+3. Run `DisableFastStartup_Detection.ps1`. It returns `Compliant: HiberbootEnabled is 0`.
 4. Open **Control Panel** > **Power Options** > **Choose what the power buttons do**. **Turn on fast startup** is not selected.
 5. Shut down the device, start it again and check **Task Manager** > **Performance** > **CPU** > **Up time**. It starts near zero.
 

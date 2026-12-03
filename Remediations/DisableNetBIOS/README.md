@@ -68,8 +68,8 @@ Intune admin center > **Devices** > **Scripts and remediations** > **Remediation
 
 | Setting | Value |
 |---|---|
-| Detection script file | `Detect_DisableNetBIOS.ps1` |
-| Remediation script file | `Remediate_DisableNetBIOS.ps1` |
+| Detection script file | `DisableNetBIOS_Detection.ps1` |
+| Remediation script file | `DisableNetBIOS_Remediation.ps1` |
 | Run this script using the logged-on credentials | No (SYSTEM) |
 | Enforce script signature check | No |
 | Run script in 64-bit PowerShell | Yes |
@@ -87,13 +87,13 @@ Intune admin center > **Devices** > **Scripts and remediations** > **Remediation
 2. Run the detection as SYSTEM with [PsExec](https://learn.microsoft.com/sysinternals/downloads/psexec) from an elevated prompt. It returns `Not compliant` with the adapter list if one adapter in scope is not at `2`:
 
    ```
-   psexec -s C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Temp\Detect_DisableNetBIOS.ps1
+   psexec -s C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Temp\DisableNetBIOS_Detection.ps1
    ```
 
 3. Run the remediation the same way:
 
    ```
-   psexec -s C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Temp\Remediate_DisableNetBIOS.ps1
+   psexec -s C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Temp\DisableNetBIOS_Remediation.ps1
    ```
 
 4. Run the command from step 1 again. Every active, physical adapter shows `TcpipNetbiosOptions` `2`. The detection now returns `Compliant`.

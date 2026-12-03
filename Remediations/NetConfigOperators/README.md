@@ -93,8 +93,8 @@ Intune admin center > **Devices** > **Scripts and remediations** > **Remediation
 | Setting | Value |
 |---|---|
 | Name | NetConfigOperators Grant |
-| Detection script file | `Detect_NetConfigOperatorsGrant.ps1` |
-| Remediation script file | `Remediate_NetConfigOperatorsGrant.ps1` |
+| Detection script file | `NetConfigOperators_Grant_Detection.ps1` |
+| Remediation script file | `NetConfigOperators_Grant_Remediation.ps1` |
 | Run this script using the logged-on credentials | No (SYSTEM) |
 | Enforce script signature check | No |
 | Run script in 64-bit PowerShell | Yes |
@@ -107,8 +107,8 @@ Intune admin center > **Devices** > **Scripts and remediations** > **Remediation
 | Setting | Value |
 |---|---|
 | Name | NetConfigOperators Cleanup |
-| Detection script file | `Detect_NetConfigOperatorsCleanup.ps1` |
-| Remediation script file | `Remediate_NetConfigOperatorsCleanup.ps1` |
+| Detection script file | `NetConfigOperators_Cleanup_Detection.ps1` |
+| Remediation script file | `NetConfigOperators_Cleanup_Remediation.ps1` |
 | Run this script using the logged-on credentials | No (SYSTEM) |
 | Enforce script signature check | No |
 | Run script in 64-bit PowerShell | Yes |
@@ -118,7 +118,7 @@ Intune admin center > **Devices** > **Scripts and remediations** > **Remediation
 ## 🧪 Testing
 
 1. Sign in with an allowed user on an allowed device.
-2. Run `Remediate_NetConfigOperatorsGrant.ps1` as SYSTEM, for example with `psexec -s -i powershell.exe`.
+2. Run `NetConfigOperators_Grant_Remediation.ps1` as SYSTEM, for example with `psexec -s -i powershell.exe`.
 3. Check the group and the marker:
 
    ```
@@ -129,7 +129,7 @@ Intune admin center > **Devices** > **Scripts and remediations** > **Remediation
    On a German Windows, the group is called **Netzwerkkonfigurations-Operatoren**.
 4. Sign out and in again, then run `whoami /groups`. The group **BUILTIN\Network Configuration Operators** shows up.
 5. Open **Control Panel** > **Network Connections** and change the IPv4 settings of an adapter. It works without an admin prompt.
-6. To test the cleanup, set the marker of the user to an old date and run `Remediate_NetConfigOperatorsCleanup.ps1` as SYSTEM:
+6. To test the cleanup, set the marker of the user to an old date and run `NetConfigOperators_Cleanup_Remediation.ps1` as SYSTEM:
 
    ```
    reg add "HKLM\SOFTWARE\CompanyName\NetConfigOperators" /v <UserSID> /t REG_SZ /d "2020-01-01T00:00:00.0000000Z" /f

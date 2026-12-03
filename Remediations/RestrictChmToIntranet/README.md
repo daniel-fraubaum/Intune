@@ -60,8 +60,8 @@ Intune admin center > **Devices** > **Scripts and remediations** > **Remediation
 
 | Setting | Value |
 |---|---|
-| Detection script file | `Detect_RestrictChmToIntranet.ps1` |
-| Remediation script file | `Remediate_RestrictChmToIntranet.ps1` |
+| Detection script file | `RestrictChmToIntranet_Detection.ps1` |
+| Remediation script file | `RestrictChmToIntranet_Remediation.ps1` |
 | Run this script using the logged-on credentials | No (SYSTEM) |
 | Enforce script signature check | No |
 | Run script in 64-bit PowerShell | Yes |
@@ -70,7 +70,7 @@ Intune admin center > **Devices** > **Scripts and remediations** > **Remediation
 
 ## 🧪 Testing
 
-1. Run `Remediate_RestrictChmToIntranet.ps1` in an elevated PowerShell.
+1. Run `RestrictChmToIntranet_Remediation.ps1` in an elevated PowerShell.
 2. Check the values:
 
    ```
@@ -79,7 +79,7 @@ Intune admin center > **Devices** > **Scripts and remediations** > **Remediation
    ```
 
    Both show `0x1`.
-3. Run `Detect_RestrictChmToIntranet.ps1`. It returns `Compliant: MaxAllowedZone is 1 in all registry views`.
+3. Run `RestrictChmToIntranet_Detection.ps1`. It returns `Compliant: MaxAllowedZone is 1 in all registry views`.
 4. Open a `.chm` file from a local folder. The content shows.
 5. Open a `.chm` file from a path in the Internet zone. The window opens, but the content shows **Navigation to the webpage was canceled**.
 

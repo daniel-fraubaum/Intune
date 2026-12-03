@@ -54,8 +54,8 @@ Intune admin center > **Devices** > **Scripts and remediations** > **Remediation
 
 | Setting | Value |
 |---|---|
-| Detection script file | `Detect_RemoveWMPLegacy.ps1` |
-| Remediation script file | `Remediate_RemoveWMPLegacy.ps1` |
+| Detection script file | `RemoveWMPLegacy_Detection.ps1` |
+| Remediation script file | `RemoveWMPLegacy_Remediation.ps1` |
 | Run this script using the logged-on credentials | No (SYSTEM) |
 | Enforce script signature check | No |
 | Run script in 64-bit PowerShell | **Yes** |
@@ -74,9 +74,9 @@ Intune admin center > **Devices** > **Scripts and remediations** > **Remediation
    ```
 
    `State` shows `Enabled`.
-3. Run `Detect_RemoveWMPLegacy.ps1`. It returns `Not compliant: WindowsMediaPlayer is Enabled`.
-4. Run `Remediate_RemoveWMPLegacy.ps1`. It returns `Remediated: WindowsMediaPlayer disabled, restart required to complete`.
-5. Run `Detect_RemoveWMPLegacy.ps1` again. It returns `Compliant: WindowsMediaPlayer is DisablePending`.
+3. Run `RemoveWMPLegacy_Detection.ps1`. It returns `Not compliant: WindowsMediaPlayer is Enabled`.
+4. Run `RemoveWMPLegacy_Remediation.ps1`. It returns `Remediated: WindowsMediaPlayer disabled, restart required to complete`.
+5. Run `RemoveWMPLegacy_Detection.ps1` again. It returns `Compliant: WindowsMediaPlayer is DisablePending`.
 6. Restart the device. **Windows Media Player Legacy** is gone from the Start menu and the state is `Disabled`.
 
 The same check with `dism.exe`:

@@ -142,8 +142,8 @@ Basics:
 
 | Setting | Value |
 |---|---|
-| Detection script file | `Detect_RebootReminder.ps1` |
-| Remediation script file | `Remediate_RebootReminder.ps1` |
+| Detection script file | `RebootReminder_Detection.ps1` |
+| Remediation script file | `RebootReminder_Remediation.ps1` |
 | Run this script using the logged-on credentials | No (SYSTEM) |
 | Enforce script signature check | No |
 | Run script in 64-bit PowerShell | Yes |
@@ -160,7 +160,7 @@ Basics:
 
 Test on a **VM or a test device**. The device **will restart**.
 
-1. In `Remediate_RebootReminder.ps1` set:
+1. In `RebootReminder_Remediation.ps1` set:
 
    ```powershell
    $TestUptimeDays = 10
@@ -171,7 +171,7 @@ Test on a **VM or a test device**. The device **will restart**.
 3. Run the remediation as SYSTEM with [PsExec](https://learn.microsoft.com/sysinternals/downloads/psexec) from an elevated prompt:
 
    ```
-   psexec -s C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Temp\Remediate_RebootReminder.ps1
+   psexec -s C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Temp\RebootReminder_Remediation.ps1
    ```
 
 4. The popup appears in the bottom right corner within a few seconds. Check the tasks under `\CompanyName\` in Task Scheduler.
@@ -179,7 +179,7 @@ Test on a **VM or a test device**. The device **will restart**.
 6. After the reboot, run the detection script the same way to verify the cleanup (tasks and registry key removed):
 
    ```
-   psexec -s C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Temp\Detect_RebootReminder.ps1
+   psexec -s C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Temp\RebootReminder_Detection.ps1
    ```
 
 With `$CountdownMinutes = 5` the countdown is shorter than `$FinalPhaseMinutes` (15), so the popup starts directly in the red final phase without "Remind me later". To test snoozing, also set `$FinalPhaseMinutes = 2`.

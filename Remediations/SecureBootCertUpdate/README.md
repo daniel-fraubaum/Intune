@@ -31,7 +31,7 @@ This folder contains two remediations. The first opts the device in to the Micro
 
 ### Windows UEFI CA 2023 detection
 
-`Detect_SecureBootCertUpdate_UEFICA2023.ps1` reads three values under `HKLM\SYSTEM\CurrentControlSet\Control\SecureBoot\Servicing`. A missing key or value counts as empty.
+`SecureBootCertUpdate_UEFICA2023_Detection.ps1` reads three values under `HKLM\SYSTEM\CurrentControlSet\Control\SecureBoot\Servicing`. A missing key or value counts as empty.
 
 | Step | Script | What happens |
 |---|---|---|
@@ -65,8 +65,8 @@ Create two remediations.
 
 | Setting | Value |
 |---|---|
-| Detection script file | `Detect_SecureBootCertUpdate_OptIn.ps1` |
-| Remediation script file | `Remediate_SecureBootCertUpdate_OptIn.ps1` |
+| Detection script file | `SecureBootCertUpdate_OptIn_Detection.ps1` |
+| Remediation script file | `SecureBootCertUpdate_OptIn_Remediation.ps1` |
 | Run this script using the logged-on credentials | No (SYSTEM) |
 | Enforce script signature check | No |
 | Run script in 64-bit PowerShell | Yes |
@@ -77,7 +77,7 @@ Create two remediations.
 
 | Setting | Value |
 |---|---|
-| Detection script file | `Detect_SecureBootCertUpdate_UEFICA2023.ps1` |
+| Detection script file | `SecureBootCertUpdate_UEFICA2023_Detection.ps1` |
 | Remediation script file | None, leave it empty |
 | Run this script using the logged-on credentials | No (SYSTEM) |
 | Enforce script signature check | No |
@@ -92,7 +92,7 @@ In the device status of this remediation, "With issues" means the CA 2023 update
 1. Run the opt-in remediation as SYSTEM with [PsExec](https://learn.microsoft.com/sysinternals/downloads/psexec) from an elevated prompt:
 
    ```
-   psexec -s C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Temp\Remediate_SecureBootCertUpdate_OptIn.ps1
+   psexec -s C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Temp\SecureBootCertUpdate_OptIn_Remediation.ps1
    ```
 
 2. Check the value. It shows `MicrosoftUpdateManagedOptIn` with `0x1`:
@@ -104,7 +104,7 @@ In the device status of this remediation, "With issues" means the CA 2023 update
 3. Run the CA 2023 detection the same way and read the output line:
 
    ```
-   psexec -s C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Temp\Detect_SecureBootCertUpdate_UEFICA2023.ps1
+   psexec -s C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Temp\SecureBootCertUpdate_UEFICA2023_Detection.ps1
    ```
 
 4. To see the values the detection uses, run in an elevated PowerShell:

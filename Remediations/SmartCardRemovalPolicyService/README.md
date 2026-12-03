@@ -52,8 +52,8 @@ Intune admin center > **Devices** > **Scripts and remediations** > **Remediation
 
 | Setting | Value |
 |---|---|
-| Detection script file | `Detect_SmartCardRemovalPolicyService.ps1` |
-| Remediation script file | `Remediate_SmartCardRemovalPolicyService.ps1` |
+| Detection script file | `SmartCardRemovalPolicyService_Detection.ps1` |
+| Remediation script file | `SmartCardRemovalPolicyService_Remediation.ps1` |
 | Run this script using the logged-on credentials | No (SYSTEM) |
 | Enforce script signature check | No |
 | Run script in 64-bit PowerShell | Yes |
@@ -67,7 +67,7 @@ The removal policy must be set on the test device (`ScRemoveOption` `1`, `2` or 
 1. Run the remediation as SYSTEM with [PsExec](https://learn.microsoft.com/sysinternals/downloads/psexec) from an elevated prompt:
 
    ```
-   psexec -s C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Temp\Remediate_SmartCardRemovalPolicyService.ps1
+   psexec -s C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Temp\SmartCardRemovalPolicyService_Remediation.ps1
    ```
 
 2. Check the service and the registry values in an elevated PowerShell. Expected: `Running`, `Start` `2`, `DelayedAutostart` `1`:
@@ -80,7 +80,7 @@ The removal policy must be set on the test device (`ScRemoveOption` `1`, `2` or 
 3. Run the detection the same way. It returns `Compliant`:
 
    ```
-   psexec -s C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Temp\Detect_SmartCardRemovalPolicyService.ps1
+   psexec -s C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Temp\SmartCardRemovalPolicyService_Detection.ps1
    ```
 
 4. With the removal policy set to Lock Workstation, sign in with the smart card or YubiKey and remove it. The device locks.

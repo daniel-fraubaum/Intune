@@ -81,8 +81,8 @@ Intune admin center > **Devices** > **Scripts and remediations** > **Remediation
 
 | Setting | Value |
 |---|---|
-| Detection script file | `Detect_FixDesktopDeletionRight.ps1` |
-| Remediation script file | `Remediate_FixDesktopDeletionRight.ps1` |
+| Detection script file | `FixDesktopDeletionRight_Detection.ps1` |
+| Remediation script file | `FixDesktopDeletionRight_Remediation.ps1` |
 | Run this script using the logged-on credentials | No (SYSTEM) |
 | Enforce script signature check | No |
 | Run script in 64-bit PowerShell | Yes |
@@ -94,7 +94,7 @@ Intune admin center > **Devices** > **Scripts and remediations** > **Remediation
 1. Run the remediation as SYSTEM with [PsExec](https://learn.microsoft.com/sysinternals/downloads/psexec) from an elevated prompt:
 
    ```
-   psexec -s C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Temp\Remediate_FixDesktopDeletionRight.ps1
+   psexec -s C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Temp\FixDesktopDeletionRight_Remediation.ps1
    ```
 
 2. Check the permissions:
@@ -104,7 +104,7 @@ Intune admin center > **Devices** > **Scripts and remediations** > **Remediation
    ```
 
    The output contains `BUILTIN\Users:(DC)` (`VORDEFINIERT\Benutzer:(DC)` on a German Windows).
-3. Run `Detect_FixDesktopDeletionRight.ps1` the same way. It returns `Compliant: Users have Delete subfolders and files (DC) on ...`.
+3. Run `FixDesktopDeletionRight_Detection.ps1` the same way. It returns `Compliant: Users have Delete subfolders and files (DC) on ...`.
 4. Sign in as a standard user. Deleting a shortcut from the Public Desktop works without an admin prompt, creating a file there is denied.
 
 ## 📝 Logging
