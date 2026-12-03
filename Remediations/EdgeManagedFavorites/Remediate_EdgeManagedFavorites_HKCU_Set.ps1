@@ -2,8 +2,8 @@
     Script:      Remediate_EdgeManagedFavorites_HKCU_Set.ps1
     Author:      Daniel Fraubaum
     Blog:        https://headsinthecloud.blog
-    Version:     1.6
-    Date:        2026-11-26
+    Version:     1.7
+    Date:        2026-12-03
     Description: Writes or removes the favorites set of this remediation in the staging key of the
                  signed-in user (HKCU). Runs with the logged-on credentials, so every user only gets
                  the sets of the remediations assigned to them. The Edge ManagedFavorites user policy
@@ -46,9 +46,12 @@ $Favorites = @(
 # $true = remove this set from the profile of the signed-in user.
 $RemoveSet = $false
 
+# Your company name, used for the staging registry key below. Must be the same in all EdgeManagedFavorites scripts
+$OrgPrefix = "CompanyName"
+
 # Staging location of the sets, relative to the profile of the signed-in user (HKCU).
 # Must be identical in every set remediation and in the merge remediation.
-$RegistryBasePath = "Software\CompanyName\EdgeManagedFavorites"
+$RegistryBasePath = "Software\$OrgPrefix\EdgeManagedFavorites"
 
 # The merge remediation removes sets not refreshed for this many days (0 = never).
 # Must be identical in every set remediation and in the merge remediation.

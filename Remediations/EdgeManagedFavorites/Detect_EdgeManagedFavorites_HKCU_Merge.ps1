@@ -2,8 +2,8 @@
     Script:      Detect_EdgeManagedFavorites_HKCU_Merge.ps1
     Author:      Daniel Fraubaum
     Blog:        https://headsinthecloud.blog
-    Version:     1.6
-    Date:        2026-11-26
+    Version:     1.7
+    Date:        2026-12-03
     Description: Checks the Microsoft Edge ManagedFavorites user policy of every loaded user profile
                  against the favorites sets in the staging key of that profile. Every user only gets
                  the sets that the set remediations (EdgeManagedFavorites_HKCU_Set_*) wrote for them.
@@ -26,9 +26,12 @@
 
 # ------------------------------------ PARAMETERS START ------------------------------------
 
+# Your company name, used for the staging registry key below. Must be the same in all EdgeManagedFavorites scripts
+$OrgPrefix = "CompanyName"
+
 # Staging location of the sets, relative to every user profile (HKEY_USERS\<SID>).
 # Must be identical to $RegistryBasePath in every set remediation.
-$RegistryBasePath = "Software\CompanyName\EdgeManagedFavorites"
+$RegistryBasePath = "Software\$OrgPrefix\EdgeManagedFavorites"
 
 # Sets not refreshed for this many days are removed (0 = never).
 # Must be identical to $StaleAfterDays in every set remediation.

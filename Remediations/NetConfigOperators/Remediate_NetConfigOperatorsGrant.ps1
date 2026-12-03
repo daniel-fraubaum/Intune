@@ -2,7 +2,7 @@
     Script:      Remediate_NetConfigOperatorsGrant.ps1
     Author:      Daniel Fraubaum
     Blog:        https://headsinthecloud.blog
-    Version:     1.1
+    Version:     1.2
     Date:        2026-12-03
     Description: Adds the signed-in Entra user by SID to the local group Network Configuration
                  Operators (S-1-5-32-556) and writes a marker with a UTC timestamp. Only users with
@@ -13,7 +13,8 @@
 # ==== Parameters ====
 # Must match the values in all NetConfigOperators scripts
 $GroupSid       = "S-1-5-32-556"
-$MarkerPath     = "HKLM:\SOFTWARE\IntuneRemediations\NetConfigOperators"
+$OrgPrefix      = "CompanyName"
+$MarkerPath     = "HKLM:\SOFTWARE\$OrgPrefix\NetConfigOperators"
 $OnlyEntraUsers = $true
 
 # IME log folder, so the log is part of "Collect diagnostics" in the Intune admin center

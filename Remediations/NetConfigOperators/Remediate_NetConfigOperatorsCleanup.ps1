@@ -2,7 +2,7 @@
     Script:      Remediate_NetConfigOperatorsCleanup.ps1
     Author:      Daniel Fraubaum
     Blog:        https://headsinthecloud.blog
-    Version:     1.0
+    Version:     1.1
     Date:        2026-12-03
     Description: Removes users with an outdated marker from the local group Network Configuration
                  Operators (S-1-5-32-556) and deletes their marker. Only touches users that the
@@ -13,7 +13,8 @@
 # ==== Parameters ====
 # Must match the values in all NetConfigOperators scripts
 $GroupSid         = "S-1-5-32-556"
-$MarkerPath       = "HKLM:\SOFTWARE\IntuneRemediations\NetConfigOperators"
+$OrgPrefix        = "CompanyName"
+$MarkerPath       = "HKLM:\SOFTWARE\$OrgPrefix\NetConfigOperators"
 $MaxMarkerAgeDays = 14
 
 # IME log folder, so the log is part of "Collect diagnostics" in the Intune admin center

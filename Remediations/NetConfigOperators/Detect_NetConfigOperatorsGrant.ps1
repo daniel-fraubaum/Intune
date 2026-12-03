@@ -2,7 +2,7 @@
     Script:      Detect_NetConfigOperatorsGrant.ps1
     Author:      Daniel Fraubaum
     Blog:        https://headsinthecloud.blog
-    Version:     1.1
+    Version:     1.2
     Date:        2026-12-03
     Description: Detects whether the signed-in Entra user is a member of the local group
                  Network Configuration Operators (S-1-5-32-556) and whether the marker of this
@@ -13,7 +13,8 @@
 # ==== Parameters ====
 # Must match the values in all NetConfigOperators scripts
 $GroupSid           = "S-1-5-32-556"
-$MarkerPath         = "HKLM:\SOFTWARE\IntuneRemediations\NetConfigOperators"
+$OrgPrefix          = "CompanyName"
+$MarkerPath         = "HKLM:\SOFTWARE\$OrgPrefix\NetConfigOperators"
 $OnlyEntraUsers     = $true
 $MarkerRefreshHours = 20
 

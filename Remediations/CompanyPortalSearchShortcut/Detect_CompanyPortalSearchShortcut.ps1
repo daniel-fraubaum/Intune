@@ -2,8 +2,8 @@
     Script:      Detect_CompanyPortalSearchShortcut.ps1
     Author:      Daniel Fraubaum
     Blog:        https://headsinthecloud.blog
-    Version:     1.2
-    Date:        2026-11-26
+    Version:     1.3
+    Date:        2026-12-03
     Description: Detects whether an English-named Company Portal shortcut with the Company Portal icon
                  exists in the All Users Start Menu, so Start search finds "Intune" and "Company Portal"
                  on non-English clients.
@@ -14,8 +14,10 @@ $ShortcutName   = "Intune Company Portal"
 $PackageName    = "Microsoft.CompanyPortal"
 $AppUserModelId = "Microsoft.CompanyPortal_8wekyb3d8bbwe!App"
 $StartMenuPath  = "$env:ProgramData\Microsoft\Windows\Start Menu\Programs"
+# Your company name, used for the icon folder below. Must be the same in both scripts
+$OrgPrefix      = "CompanyName"
 # Program Files, not ProgramData: standard users can create folders in ProgramData and would own them
-$IconFolder     = "$env:ProgramFiles\CompanyName\CompanyPortalSearchShortcut"
+$IconFolder     = "$env:ProgramFiles\$OrgPrefix\CompanyPortalSearchShortcut"
 
 # ==== Logic ====
 try {

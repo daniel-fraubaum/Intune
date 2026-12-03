@@ -28,6 +28,7 @@ Detection and remediation script pairs for **Intune Remediations**. Every folder
 2. Upload `Detect_<Name>.ps1` as detection script and `Remediate_<Name>.ps1` as remediation script.
 3. Use the settings from the README of the package. Unless noted otherwise: logged-on credentials **No** (SYSTEM), signature check **No**, 64-bit PowerShell **Yes**, schedule **Daily**.
 4. Adjust the **Parameters** block at the top of the scripts first. Values that must be the same in both scripts are marked in the README.
+   Every package that stores something on the device uses `$OrgPrefix` (default `CompanyName`). Set it to your company name, the scripts then use `HKLM:\SOFTWARE\<OrgPrefix>\<Package>` and `%ProgramFiles%\<OrgPrefix>\<Package>`.
 5. Test on one device or a pilot group before you assign it broadly.
 
 ## 👤 Author

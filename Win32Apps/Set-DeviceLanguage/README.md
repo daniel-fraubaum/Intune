@@ -51,10 +51,11 @@ Before packaging, adjust the configuration block at the top of the script. These
 
 | Variable | Default | Description |
 |---|---|---|
-| `$MarkerKeyPath` | `HKLM:\SOFTWARE\CompanyName\DeviceLanguage` | Registry key for the detection markers. Set this to your own company key. |
+| `$OrgPrefix` | `CompanyName` | Your company name, used for `$MarkerKeyPath` and `$WorkingFolder`. Use the same value in the detection rules and uninstall commands below |
+| `$MarkerKeyPath` | `HKLM:\SOFTWARE\<OrgPrefix>\DeviceLanguage` | Registry key for the detection markers, built from `$OrgPrefix` |
 | `$MarkerValueName` | `Language` | Marker for the Company Portal apps (last selected language) |
 | `$InitialMarkerValueName` | `InitialLanguage` | Marker for the Autopilot app (only written with `-InitialSetup`) |
-| `$WorkingFolder` | `%ProgramFiles%\CompanyName\DeviceLanguage` | Folder for the temporary user script and the restart reminder popup. Replace `CompanyName` with your company name, as in `$MarkerKeyPath`. The user script is removed after the run, the popup at the next startup |
+| `$WorkingFolder` | `%ProgramFiles%\<OrgPrefix>\DeviceLanguage` | Folder for the temporary user script and the restart reminder popup, built from `$OrgPrefix`. The user script is removed after the run, the popup at the next startup |
 | `$LogFile` | `%ProgramData%\Microsoft\IntuneManagementExtension\Logs\Set-DeviceLanguage.log` | Log file |
 | `$UserTaskTimeoutSeconds` | `300` | Maximum wait time for the user part |
 | `$RetryExitCode` | `1618` | Exit code for "try again later". Intune maps `1618` to Retry by default |

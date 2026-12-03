@@ -2,8 +2,8 @@
     Script:      Remediate_EdgeManagedFavorites_HKLM.ps1
     Author:      Daniel Fraubaum
     Blog:        https://headsinthecloud.blog
-    Version:     1.6
-    Date:        2026-11-26
+    Version:     1.7
+    Date:        2026-12-03
     Description: Writes the favorites set of this remediation to a staging key and rebuilds the
                  Microsoft Edge ManagedFavorites policy (HKLM) from all sets on the device.
                  Several remediations with different SetName values are merged into one
@@ -45,8 +45,11 @@ $Favorites = @(
 # $true = remove this set from the device and rebuild the policy from the remaining sets.
 $RemoveSet = $false
 
+# Your company name, used for the staging registry key below. Must be the same in all EdgeManagedFavorites scripts
+$OrgPrefix = "CompanyName"
+
 # Staging location for all sets. Must be identical in every remediation.
-$RegistryBasePath = "HKLM:\SOFTWARE\CompanyName\EdgeManagedFavorites"
+$RegistryBasePath = "HKLM:\SOFTWARE\$OrgPrefix\EdgeManagedFavorites"
 
 # Sets not refreshed for this many days are ignored and cleaned up (0 = never).
 $StaleAfterDays = 30

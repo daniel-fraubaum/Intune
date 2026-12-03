@@ -50,7 +50,8 @@ Adjust the Parameters block at the top of the scripts before you upload them.
 | `$PackageName` | `Microsoft.CompanyPortal` | Package name, used to skip devices without Company Portal and to find the app logo. Must be the same in both scripts |
 | `$AppUserModelId` | `Microsoft.CompanyPortal_8wekyb3d8bbwe!App` | AUMID of the Company Portal app. Must be the same in both scripts |
 | `$StartMenuPath` | `%ProgramData%\Microsoft\Windows\Start Menu\Programs` | All Users Start Menu folder. Must be the same in both scripts |
-| `$IconFolder` | `%ProgramFiles%\CompanyName\CompanyPortalSearchShortcut` | Folder for the extracted `CompanyPortal.ico`. Replace `CompanyName` with your company name. Must be the same in both scripts |
+| `$OrgPrefix` | `CompanyName` | Your company name, used for the icon folder. Must be the same in both scripts |
+| `$IconFolder` | `%ProgramFiles%\<OrgPrefix>\CompanyPortalSearchShortcut` | Folder for the extracted `CompanyPortal.ico`, built from `$OrgPrefix`. Must be the same in both scripts |
 
 You can check the AUMID on a client with:
 

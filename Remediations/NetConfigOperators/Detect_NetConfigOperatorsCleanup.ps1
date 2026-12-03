@@ -2,7 +2,7 @@
     Script:      Detect_NetConfigOperatorsCleanup.ps1
     Author:      Daniel Fraubaum
     Blog:        https://headsinthecloud.blog
-    Version:     1.0
+    Version:     1.1
     Date:        2026-12-03
     Description: Detects markers of the NetConfigOperators Grant remediation that are older than
                  the allowed age. An old marker means the Grant remediation no longer runs for that
@@ -11,7 +11,8 @@
 
 # ==== Parameters ====
 # Must match the values in all NetConfigOperators scripts
-$MarkerPath       = "HKLM:\SOFTWARE\IntuneRemediations\NetConfigOperators"
+$OrgPrefix        = "CompanyName"
+$MarkerPath       = "HKLM:\SOFTWARE\$OrgPrefix\NetConfigOperators"
 $MaxMarkerAgeDays = 14
 
 # ==== Logic ====

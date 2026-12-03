@@ -32,7 +32,7 @@ This package solves it with two remediations. **Grant** adds the signed-in user 
 
 | Registry key | Value | Type | Data |
 |---|---|---|---|
-| `HKLM\SOFTWARE\IntuneRemediations\NetConfigOperators` | User SID, e.g. `S-1-12-1-...` | `REG_SZ` | Last time Grant ran for this user, UTC, ISO 8601 |
+| `HKLM\SOFTWARE\CompanyName\NetConfigOperators` | User SID, e.g. `S-1-12-1-...` | `REG_SZ` | Last time Grant ran for this user, UTC, ISO 8601 |
 
 ### How the cleanup works
 
@@ -63,7 +63,8 @@ When a user leaves the Entra group, or a device leaves the filter, Grant stops r
 | Parameter | Script | Default | Description |
 |---|---|---|---|
 | `$GroupSid` | All | `S-1-5-32-556` | SID of the local group. The name is resolved from the SID, so it works on every language |
-| `$MarkerPath` | All | `HKLM:\SOFTWARE\IntuneRemediations\NetConfigOperators` | Where the markers are stored. Must be the same in all scripts |
+| `$OrgPrefix` | All | `CompanyName` | Your company name, used for the marker key. Must be the same in all scripts |
+| `$MarkerPath` | All | `HKLM:\SOFTWARE\$OrgPrefix\NetConfigOperators` | Where the markers are stored, built from `$OrgPrefix`. Must be the same in all scripts |
 | `$OnlyEntraUsers` | Grant | `$true` | Only signed-in users with an Entra SID (`S-1-12-1-...`) get the right |
 | `$MarkerRefreshHours` | Grant Detect | `20` | Refreshes the marker when it's older than this |
 | `$MaxMarkerAgeDays` | Cleanup | `14` | Removes users whose marker is older than this |
@@ -120,7 +121,7 @@ Intune admin center > **Devices** > **Scripts and remediations** > **Remediation
 
    ```
    net localgroup "Network Configuration Operators"
-   reg query "HKLM\SOFTWARE\IntuneRemediations\NetConfigOperators"
+   reg query "HKLM\SOFTWARE\CompanyName\NetConfigOperators"
    ```
 
    On a German Windows, the group is called **Netzwerkkonfigurations-Operatoren**.
@@ -129,7 +130,7 @@ Intune admin center > **Devices** > **Scripts and remediations** > **Remediation
 6. To test the cleanup, set the marker of the user to an old date and run `Remediate_NetConfigOperatorsCleanup.ps1` as SYSTEM:
 
    ```
-   reg add "HKLM\SOFTWARE\IntuneRemediations\NetConfigOperators" /v <UserSID> /t REG_SZ /d "2020-01-01T00:00:00.0000000Z" /f
+   reg add "HKLM\SOFTWARE\CompanyName\NetConfigOperators" /v <UserSID> /t REG_SZ /d "2020-01-01T00:00:00.0000000Z" /f
    ```
 
 ## 📝 Logging

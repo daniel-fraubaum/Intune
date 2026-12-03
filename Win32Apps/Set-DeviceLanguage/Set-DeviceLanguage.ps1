@@ -2,8 +2,8 @@
     Script:      Set-DeviceLanguage.ps1
     Author:      Daniel Fraubaum
     Blog:        https://headsinthecloud.blog
-    Version:     1.7
-    Date:        2026-11-26
+    Version:     1.8
+    Date:        2026-12-03
     Description: Installs a Windows display language and applies display language, preferred
                  language list, regional format, country/region and system locale (follows
                  -Culture). Existing languages and keyboards are kept and the previous default
@@ -57,8 +57,11 @@ param (
     [switch]$NoRestartReminder
 )
 
+# Your company name, used for the registry key and the working folder
+$OrgPrefix = "CompanyName"
+
 # Registry key for the Intune detection markers
-$MarkerKeyPath = "HKLM:\SOFTWARE\CompanyName\DeviceLanguage"
+$MarkerKeyPath = "HKLM:\SOFTWARE\$OrgPrefix\DeviceLanguage"
 
 # Marker value for the Company Portal apps (last selected language)
 $MarkerValueName = "Language"
@@ -68,7 +71,7 @@ $InitialMarkerValueName = "InitialLanguage"
 
 # Working folder for the temporary user script and the restart reminder popup
 # Program Files, not ProgramData: standard users can create folders in ProgramData and would own them
-$WorkingFolder = "$env:ProgramFiles\CompanyName\DeviceLanguage"
+$WorkingFolder = "$env:ProgramFiles\$OrgPrefix\DeviceLanguage"
 
 # Log file (IME log folder, collected with "Collect diagnostics")
 $LogFile = "$env:ProgramData\Microsoft\IntuneManagementExtension\Logs\Set-DeviceLanguage.log"

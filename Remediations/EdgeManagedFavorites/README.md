@@ -115,7 +115,8 @@ $Favorites = @(
     @{ Path = "";         Name = "Help Desk"; Url = "https://helpdesk.example.com" }
 )
 $RemoveSet        = $false
-$RegistryBasePath = "Software\CompanyName\EdgeManagedFavorites"
+$OrgPrefix        = "CompanyName"
+$RegistryBasePath = "Software\$OrgPrefix\EdgeManagedFavorites"
 $StaleAfterDays   = 30
 $RefreshAfterDays = 7
 ```
@@ -129,15 +130,17 @@ $Favorites = @(
     @{ Path = "Vienna"; Name = "Room Booking"; Url = "https://rooms-vienna.example.com" }
 )
 $RemoveSet        = $false
-$RegistryBasePath = "Software\CompanyName\EdgeManagedFavorites"
+$OrgPrefix        = "CompanyName"
+$RegistryBasePath = "Software\$OrgPrefix\EdgeManagedFavorites"
 $StaleAfterDays   = 30
 $RefreshAfterDays = 7
 ```
 
-**Graz** and **IT** follow the same pattern. The **merge** remediation only contains the paths, `$RegistryBasePath` and `$StaleAfterDays` are the same values as in every set:
+**Graz** and **IT** follow the same pattern. The **merge** remediation only contains the paths, `$OrgPrefix`, `$RegistryBasePath` and `$StaleAfterDays` are the same values as in every set:
 
 ```powershell
-$RegistryBasePath = "Software\CompanyName\EdgeManagedFavorites"
+$OrgPrefix        = "CompanyName"
+$RegistryBasePath = "Software\$OrgPrefix\EdgeManagedFavorites"
 $StaleAfterDays   = 30
 $EdgePolicyPath   = "Software\Policies\Microsoft\Edge"
 $EdgePolicyName   = "ManagedFavorites"
@@ -239,7 +242,8 @@ Do not change anything outside the block. If the two blocks differ, detection ch
 | `$TopLevelName` | `Company Favorites` | Name of the managed favorites root folder in Edge. Empty = Edge default **Managed favorites**. **Must be identical in every favorites remediation.** If the values differ, the set that comes first alphabetically by `SetName` wins |
 | `$Favorites` | 4 sample links | Favorites of this set. `Path` = folders separated by `/`, empty = directly in the root folder. `Name` and `Url` are required |
 | `$RemoveSet` | `$false` | `$true` removes this set. HKLM: from the device, the policy is rebuilt from the remaining sets. HKCU: from the profile of the user, the merge remediation rebuilds the policy |
-| `$RegistryBasePath` | HKLM: `HKLM:\SOFTWARE\CompanyName\EdgeManagedFavorites`<br>HKCU: `Software\CompanyName\EdgeManagedFavorites` | Staging location of the sets. Replace `CompanyName` with your own name. In the HKLM variant it must start with `HKLM:\SOFTWARE\`, in the HKCU variant it is relative to the user profile (no `HKCU:\`), otherwise the scripts fail. Must be identical in **every** favorites remediation (HKCU: also in the merge remediation) |
+| `$OrgPrefix` | `CompanyName` | Your company name, used for the staging key. Must be identical in **every** favorites remediation (HKCU: also in the merge remediation) |
+| `$RegistryBasePath` | HKLM: `HKLM:\SOFTWARE\$OrgPrefix\EdgeManagedFavorites`<br>HKCU: `Software\$OrgPrefix\EdgeManagedFavorites` | Staging location of the sets, built from `$OrgPrefix`. In the HKLM variant it must start with `HKLM:\SOFTWARE\`, in the HKCU variant it is relative to the user profile (no `HKCU:\`), otherwise the scripts fail. Must be identical in **every** favorites remediation (HKCU: also in the merge remediation) |
 | `$StaleAfterDays` | `30` | Sets not refreshed for this many days are ignored and deleted. `0` = never. Must be identical in every favorites remediation (HKCU: also in the merge remediation) |
 | `$RefreshAfterDays` | `7` | Detection requests a refresh of the own set after this many days. Must be at least `1` and lower than `$StaleAfterDays` (unless `$StaleAfterDays` is `0`, then `0` = never is allowed), otherwise both scripts fail with an error |
 | `$EdgePolicyPath` | `HKLM:\SOFTWARE\Policies\Microsoft\Edge` | HKLM pair only. Registry key of the Edge policy |
@@ -249,7 +253,8 @@ Do not change anything outside the block. If the two blocks differ, detection ch
 
 | Variable | Default | Description |
 |---|---|---|
-| `$RegistryBasePath` | `Software\CompanyName\EdgeManagedFavorites` | Staging location of the sets, relative to every user profile. Must be identical to `$RegistryBasePath` in every set remediation |
+| `$OrgPrefix` | `CompanyName` | Your company name. Must be identical to `$OrgPrefix` in every set remediation |
+| `$RegistryBasePath` | `Software\$OrgPrefix\EdgeManagedFavorites` | Staging location of the sets, relative to every user profile. Must be identical to `$RegistryBasePath` in every set remediation |
 | `$StaleAfterDays` | `30` | Sets not refreshed for this many days are deleted. `0` = never. Must be identical to `$StaleAfterDays` in every set remediation |
 | `$EdgePolicyPath` | `Software\Policies\Microsoft\Edge` | Registry key of the Edge policy, relative to every user profile (`HKEY_USERS\<SID>`) |
 | `$EdgePolicyName` | `ManagedFavorites` | Name of the Edge policy value |
