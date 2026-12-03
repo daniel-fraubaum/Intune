@@ -13,8 +13,8 @@
 # ==== Parameters ====
 # Must match the values in all NetConfigOperators scripts
 $GroupSid       = "S-1-5-32-556"
-$OrgPrefix      = "CompanyName"
-$MarkerPath     = "HKLM:\SOFTWARE\$OrgPrefix\NetConfigOperators"
+$CompanyName    = "CompanyName"
+$MarkerPath     = "HKLM:\SOFTWARE\$CompanyName\NetConfigOperators"
 $OnlyEntraUsers = $true
 
 # IME log folder, so the log is part of "Collect diagnostics" in the Intune admin center

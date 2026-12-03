@@ -27,11 +27,11 @@
 # ------------------------------------ PARAMETERS START ------------------------------------
 
 # Your company name, used for the staging registry key below. Must be the same in all EdgeManagedFavorites scripts
-$OrgPrefix = "CompanyName"
+$CompanyName = "CompanyName"
 
 # Staging location of the sets, relative to every user profile (HKEY_USERS\<SID>).
 # Must be identical to $RegistryBasePath in every set remediation.
-$RegistryBasePath = "Software\$OrgPrefix\EdgeManagedFavorites"
+$RegistryBasePath = "Software\$CompanyName\EdgeManagedFavorites"
 
 # Sets not refreshed for this many days are removed (0 = never).
 # Must be identical to $StaleAfterDays in every set remediation.

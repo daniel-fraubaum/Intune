@@ -46,10 +46,10 @@ $Favorites = @(
 $RemoveSet = $false
 
 # Your company name, used for the staging registry key below. Must be the same in all EdgeManagedFavorites scripts
-$OrgPrefix = "CompanyName"
+$CompanyName = "CompanyName"
 
 # Staging location for all sets. Must be identical in every remediation.
-$RegistryBasePath = "HKLM:\SOFTWARE\$OrgPrefix\EdgeManagedFavorites"
+$RegistryBasePath = "HKLM:\SOFTWARE\$CompanyName\EdgeManagedFavorites"
 
 # Sets not refreshed for this many days are ignored and cleaned up (0 = never).
 $StaleAfterDays = 30

@@ -51,11 +51,11 @@ Before packaging, adjust the configuration block at the top of the script. These
 
 | Variable | Default | Description |
 |---|---|---|
-| `$OrgPrefix` | `CompanyName` | Your company name, used for `$MarkerKeyPath` and `$WorkingFolder`. Use the same value in the detection rules and uninstall commands below |
-| `$MarkerKeyPath` | `HKLM:\SOFTWARE\<OrgPrefix>\DeviceLanguage` | Registry key for the detection markers, built from `$OrgPrefix` |
+| `$CompanyName` | `CompanyName` | Your company name, used for `$MarkerKeyPath` and `$WorkingFolder`. Use the same value in the detection rules and uninstall commands below |
+| `$MarkerKeyPath` | `HKLM:\SOFTWARE\<CompanyName>\DeviceLanguage` | Registry key for the detection markers, built from `$CompanyName` |
 | `$MarkerValueName` | `Language` | Marker for the Company Portal apps (last selected language) |
 | `$InitialMarkerValueName` | `InitialLanguage` | Marker for the Autopilot app (only written with `-InitialSetup`) |
-| `$WorkingFolder` | `%ProgramFiles%\<OrgPrefix>\DeviceLanguage` | Folder for the temporary user script and the restart reminder popup, built from `$OrgPrefix`. The user script is removed after the run, the popup at the next startup |
+| `$WorkingFolder` | `%ProgramFiles%\<CompanyName>\DeviceLanguage` | Folder for the temporary user script and the restart reminder popup, built from `$CompanyName`. The user script is removed after the run, the popup at the next startup |
 | `$LogFile` | `%ProgramData%\Microsoft\IntuneManagementExtension\Logs\Set-DeviceLanguage.log` | Log file |
 | `$UserTaskTimeoutSeconds` | `300` | Maximum wait time for the user part |
 | `$RetryExitCode` | `1618` | Exit code for "try again later". Intune maps `1618` to Retry by default |
@@ -67,7 +67,7 @@ Before packaging, adjust the configuration block at the top of the script. These
 | `$ReminderRegPath` | `<MarkerKeyPath>\RestartReminder` | Schedule, texts and colors for the popup |
 | `$TaskPath` | `\DeviceLanguage\` | Task Scheduler folder for the reminder tasks |
 | `$FinalPhaseMinutes` | `15` | With an enforced restart: during the last X minutes the popup can no longer be hidden |
-| `$CompanyName` | `IT Department` | Shown below the popup title. Set this to your company or IT team |
+| `$CompanyDisplayName` | `IT Department` | Shown below the popup title. Set this to your company or IT team |
 | `$AccentColor` / `$FinalAccentColor` | `#0078D4` / `#C42B1C` | Icon, progress bar and button color, normal and final phase |
 | `$TitleText`, `$MessageText`, `$CountdownLabelText`, `$HintText`, `$ButtonNowText`, `$ButtonLaterText`, `$RestartingText` | English texts | Popup texts. `{0}` in `$MessageText` is the language name, `{0}` in `$HintText` the restart time. ASCII only |
 | `$ShutdownComment` | `Restart to apply the new Windows display language.` | Comment of the restart, visible in the System event log (event ID 1074) |

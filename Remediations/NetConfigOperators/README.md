@@ -63,8 +63,8 @@ When a user leaves the Entra group, or a device leaves the filter, Grant stops r
 | Parameter | Script | Default | Description |
 |---|---|---|---|
 | `$GroupSid` | All | `S-1-5-32-556` | SID of the local group. The name is resolved from the SID, so it works on every language |
-| `$OrgPrefix` | All | `CompanyName` | Your company name, used for the marker key. Must be the same in all scripts |
-| `$MarkerPath` | All | `HKLM:\SOFTWARE\$OrgPrefix\NetConfigOperators` | Where the markers are stored, built from `$OrgPrefix`. Must be the same in all scripts |
+| `$CompanyName` | All | `CompanyName` | Your company name, used for the marker key. Must be the same in all scripts |
+| `$MarkerPath` | All | `HKLM:\SOFTWARE\$CompanyName\NetConfigOperators` | Where the markers are stored, built from `$CompanyName`. Must be the same in all scripts |
 | `$OnlyEntraUsers` | Grant | `$true` | Only signed-in users with an Entra SID (`S-1-12-1-...`) get the right |
 | `$MarkerRefreshHours` | Grant Detect | `20` | Refreshes the marker when it's older than this |
 | `$MaxMarkerAgeDays` | Cleanup | `14` | Removes users whose marker is older than this |

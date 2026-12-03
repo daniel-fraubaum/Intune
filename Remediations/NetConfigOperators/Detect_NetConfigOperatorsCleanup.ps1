@@ -11,8 +11,8 @@
 
 # ==== Parameters ====
 # Must match the values in all NetConfigOperators scripts
-$OrgPrefix        = "CompanyName"
-$MarkerPath       = "HKLM:\SOFTWARE\$OrgPrefix\NetConfigOperators"
+$CompanyName      = "CompanyName"
+$MarkerPath       = "HKLM:\SOFTWARE\$CompanyName\NetConfigOperators"
 $MaxMarkerAgeDays = 14
 
 # ==== Logic ====

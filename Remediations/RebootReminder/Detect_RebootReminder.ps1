@@ -2,8 +2,8 @@
 Script:      Detect_RebootReminder.ps1
 Author:      Daniel Fraubaum
 Blog:        https://headsinthecloud.blog
-Version:     1.3
-Date:        2026-11-26
+Version:     1.4
+Date:        2026-12-03
 Description: Intune Remediation detection script (run as SYSTEM, 64-bit).
              Checks the device uptime against $MaxUptimeDays.
              Exit 0 = compliant or reboot already scheduled for this boot session.
@@ -24,10 +24,10 @@ $OverdueGraceMinutes = 15
 # Testing only: fake uptime in days (e.g. 10). Set to $null for production
 $TestUptimeDays = $null
 
-# Used for registry key, Program Files folder and Task Scheduler folder
-$OrgPrefix = "CompanyName"
-$RegPath = "HKLM:\SOFTWARE\$OrgPrefix\RebootReminder"
-$TaskPath = "\$OrgPrefix\"
+# Your company name, used for the registry key, Program Files folder and Task Scheduler folder
+$CompanyName = "CompanyName"
+$RegPath = "HKLM:\SOFTWARE\$CompanyName\RebootReminder"
+$TaskPath = "\$CompanyName\"
 $PopupTaskName = "RebootReminder-Popup"
 $RebootTaskName = "RebootReminder-EnforcedReboot"
 $LogFile = "$env:ProgramData\Microsoft\IntuneManagementExtension\Logs\RebootReminder.log"

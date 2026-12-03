@@ -43,9 +43,9 @@ During the last 15 minutes (`$FinalPhaseMinutes`) the popup turns red and can no
 | 4 | Detect | Otherwise exit `1`, remediation runs |
 | 5 | Remediate | If a schedule from this boot session is **overdue** (the enforced reboot did not happen, for example because the task was deleted), the device reboots after `$NoUserRebootDelaySeconds` and the script ends |
 | 6 | Remediate | Disables Fast Startup (`HiberbootEnabled = 0` in `HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power`), takes effect with the upcoming reboot |
-| 7 | Remediate | Writes the schedule (start time, deadline, uptime) and all popup texts and colors to `HKLM:\SOFTWARE\<OrgPrefix>\RebootReminder` |
-| 8 | Remediate | Writes the popup script to `C:\Program Files\<OrgPrefix>\RebootReminder\RebootReminderPopup.ps1` with a locked down ACL. Stops if that folder is a link or not owned by SYSTEM, Administrators or TrustedInstaller (SYSTEM and Administrators full control, Users read and execute only) |
-| 9 | Remediate | Removes the tasks of a previous cycle under `\<OrgPrefix>\` in Task Scheduler |
+| 7 | Remediate | Writes the schedule (start time, deadline, uptime) and all popup texts and colors to `HKLM:\SOFTWARE\<CompanyName>\RebootReminder` |
+| 8 | Remediate | Writes the popup script to `C:\Program Files\<CompanyName>\RebootReminder\RebootReminderPopup.ps1` with a locked down ACL. Stops if that folder is a link or not owned by SYSTEM, Administrators or TrustedInstaller (SYSTEM and Administrators full control, Users read and execute only) |
+| 9 | Remediate | Removes the tasks of a previous cycle under `\<CompanyName>\` in Task Scheduler |
 | 10 | Remediate | If **nobody is signed in** (no `explorer.exe` and no active or disconnected user session), it registers the enforced reboot task and the device reboots after `$NoUserRebootDelaySeconds` instead of waiting for the countdown. No popup task is registered. If the check fails or is unclear, the device counts as signed in |
 | 11 | Remediate | Registers the popup task, then the enforced reboot task, then starts the popup for all signed-in users |
 | 12 | Remediate | If a step fails, it removes both tasks and the registry state and ends with exit `1`, so the next detection fails again and the remediation retries |
@@ -66,7 +66,7 @@ That's why the remediation only **sets things up** and ends within seconds. The 
 
 ### The popup
 
-- Reads its schedule, texts and colors from `HKLM:\SOFTWARE\<OrgPrefix>\RebootReminder`
+- Reads its schedule, texts and colors from `HKLM:\SOFTWARE\<CompanyName>\RebootReminder`
 - Ends right away if the device has booted since the schedule was created or the deadline has passed
 - **Restart now** restarts the device after 10 seconds with `$ShutdownComment`
 - When the deadline is reached, it shows `$RestartingText` and leaves the reboot to the SYSTEM task
@@ -89,14 +89,14 @@ After the reboot the uptime is back to 0. The next detection run sees a complian
 Adjust the Parameters block at the top of the scripts before you upload them.
 
 > [!IMPORTANT]
-> `$MaxUptimeDays` and `$OrgPrefix` **must be the same in both scripts**. Otherwise detection and remediation look at different limits or different registry keys and tasks.
+> `$MaxUptimeDays` and `$CompanyName` **must be the same in both scripts**. Otherwise detection and remediation look at different limits or different registry keys and tasks.
 
 ### Both scripts
 
 | Variable | Default | Description |
 |---|---|---|
 | `$MaxUptimeDays` | `7` | Uptime in days that triggers the reminder. Must be the same in both scripts |
-| `$OrgPrefix` | `"CompanyName"` | Your company name. Used for the registry key, the Program Files folder and the Task Scheduler folder. Must be the same in both scripts |
+| `$CompanyName` | `"CompanyName"` | Your company name. Used for the registry key, the Program Files folder and the Task Scheduler folder. Must be the same in both scripts |
 | `$TestUptimeDays` | `$null` | Testing only: fakes the uptime in days. Set to `$null` for production |
 
 ### Detection script only
@@ -115,7 +115,7 @@ Adjust the Parameters block at the top of the scripts before you upload them.
 | `$RebootImmediatelyIfNoUser` | `$true` | Reboot after `$NoUserRebootDelaySeconds` if nobody is signed in |
 | `$NoUserRebootDelaySeconds` | `300` | Delay for the reboot without a signed-in user, and for an overdue reboot |
 | `$DisableFastStartup` | `$true` | Disables Fast Startup so a shutdown resets the uptime |
-| `$CompanyName` | `"headsinthecloud.blog"` | Shown below the title in the popup |
+| `$CompanyDisplayName` | `"headsinthecloud.blog"` | Shown below the title in the popup |
 | `$AccentColor` | `"#0078D4"` | Icon, progress bar and "Restart now" button. Keep it dark enough for white button text |
 | `$FinalAccentColor` | `"#C42B1C"` | Accent color during the final phase |
 | `$TitleText` | `"Restart required"` | Popup title |
@@ -127,7 +127,7 @@ Adjust the Parameters block at the top of the scripts before you upload them.
 | `$RestartingText` | `"Your device is restarting now. Please save your work immediately."` | Shown when the restart starts |
 | `$ShutdownComment` | `"Scheduled maintenance restart by IT."` | Comment passed to `shutdown.exe`, visible in the event log. Double quotes are replaced with single quotes, `shutdown.exe` cannot take them |
 
-The registry path, the Task Scheduler folder, the popup path and the log file are built from `$OrgPrefix` below the parameters. You do not need to change them.
+The registry path, the Task Scheduler folder, the popup path and the log file are built from `$CompanyName` below the parameters. You do not need to change them.
 
 The popup reads its texts from the registry, so keep them **ASCII only**. Windows PowerShell 5.1 reads scripts without a BOM as ANSI, and Intune Remediations run in Windows PowerShell 5.1.
 
@@ -196,7 +196,7 @@ With `$CountdownMinutes = 5` the countdown is shorter than `$FinalPhaseMinutes` 
 | Reboot | Event Viewer > Windows Logs > System, event ID **1074** | Who triggered the restart, with the `$ShutdownComment` |
 | Intune | Remediation dashboard, device status | The pre-remediation and post-remediation detection output shows the uptime and the scheduled deadline |
 
-State and tasks for troubleshooting (default `$OrgPrefix`):
+State and tasks for troubleshooting (default `$CompanyName`):
 
 - Registry: `HKLM:\SOFTWARE\CompanyName\RebootReminder`
 - Task Scheduler: `\CompanyName\RebootReminder-EnforcedReboot` and `\CompanyName\RebootReminder-Popup`
@@ -211,7 +211,7 @@ State and tasks for troubleshooting (default `$OrgPrefix`):
 
 - **Devices restart.** Tell your users before you roll this out and test on a pilot group first.
 - **Popup in Program Files.** Standard users can create folders in `C:\ProgramData` and then own them. A user could create the popup folder there in advance and swap the popup script, which runs in the session of every signed-in user. `C:\Program Files` does not allow that.
-- **Same values in both scripts.** `$MaxUptimeDays` and `$OrgPrefix` must match, otherwise detection and remediation look at different limits, keys and tasks.
+- **Same values in both scripts.** `$MaxUptimeDays` and `$CompanyName` must match, otherwise detection and remediation look at different limits, keys and tasks.
 - **Testing values.** `$TestUptimeDays` must be `$null` in production. Left set in the detection script, the device never becomes compliant and reboots every day.
 - **ASCII only texts.** Windows PowerShell 5.1 reads scripts without a BOM as ANSI, so non-ASCII characters in the popup texts break.
 - **Fast Startup stays off.** The remediation sets `HiberbootEnabled = 0` and never turns it back on. Set `$DisableFastStartup = $false` if you manage Fast Startup elsewhere, but then a shutdown does not reset the uptime.

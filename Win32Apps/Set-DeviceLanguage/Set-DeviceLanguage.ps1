@@ -58,10 +58,10 @@ param (
 )
 
 # Your company name, used for the registry key and the working folder
-$OrgPrefix = "CompanyName"
+$CompanyName = "CompanyName"
 
 # Registry key for the Intune detection markers
-$MarkerKeyPath = "HKLM:\SOFTWARE\$OrgPrefix\DeviceLanguage"
+$MarkerKeyPath = "HKLM:\SOFTWARE\$CompanyName\DeviceLanguage"
 
 # Marker value for the Company Portal apps (last selected language)
 $MarkerValueName = "Language"
@@ -71,7 +71,7 @@ $InitialMarkerValueName = "InitialLanguage"
 
 # Working folder for the temporary user script and the restart reminder popup
 # Program Files, not ProgramData: standard users can create folders in ProgramData and would own them
-$WorkingFolder = "$env:ProgramFiles\$OrgPrefix\DeviceLanguage"
+$WorkingFolder = "$env:ProgramFiles\$CompanyName\DeviceLanguage"
 
 # Log file (IME log folder, collected with "Collect diagnostics")
 $LogFile = "$env:ProgramData\Microsoft\IntuneManagementExtension\Logs\Set-DeviceLanguage.log"
@@ -110,7 +110,7 @@ $CleanupTaskName = "LanguageRestart-Cleanup"
 $FinalPhaseMinutes = 15
 
 # Restart reminder: branding and texts, ASCII only ({0} = language name in MessageText, {0} = deadline time in HintText)
-$CompanyName = "IT Department"
+$CompanyDisplayName = "IT Department"
 $AccentColor = "#0078D4"
 $FinalAccentColor = "#C42B1C"
 $TitleText = "Restart required"
@@ -515,7 +515,7 @@ else {
             ReminderIntervalMinutes = @($ReminderIntervalMinutes, "DWord")
             FinalPhaseMinutes       = @($FinalPhaseMinutes, "DWord")
             LanguageName            = @([System.Globalization.CultureInfo]::GetCultureInfo($Language).EnglishName, "String")
-            CompanyName             = @($CompanyName, "String")
+            CompanyName             = @($CompanyDisplayName, "String")
             AccentColor             = @($AccentColor, "String")
             FinalAccentColor        = @($FinalAccentColor, "String")
             TitleText               = @($TitleText, "String")

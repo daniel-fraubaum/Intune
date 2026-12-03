@@ -2,8 +2,8 @@
 Script:      Remediate_RebootReminder.ps1
 Author:      Daniel Fraubaum
 Blog:        https://headsinthecloud.blog
-Version:     1.3
-Date:        2026-11-26
+Version:     1.4
+Date:        2026-12-03
 Description: Intune Remediation script (run as SYSTEM, 64-bit).
              1. Deploys a modern WPF popup (bottom right, light/dark aware, live countdown) and starts it
                 in every interactive user session via a transient scheduled task (BUILTIN\Users).
@@ -39,7 +39,7 @@ $NoUserRebootDelaySeconds = 300
 $DisableFastStartup = $true
 
 # Branding and texts ({0} = uptime days in MessageText, {0} = deadline time in HintText)
-$CompanyName = "headsinthecloud.blog"
+$CompanyDisplayName = "headsinthecloud.blog"
 $AccentColor = "#0078D4"
 $FinalAccentColor = "#C42B1C"
 $TitleText = "Restart required"
@@ -54,13 +54,13 @@ $ShutdownComment = "Scheduled maintenance restart by IT."
 # Testing only: fake uptime in days (e.g. 10). Set to $null for production
 $TestUptimeDays = $null
 
-# Used for registry key, Program Files folder and Task Scheduler folder
-$OrgPrefix = "CompanyName"
+# Your company name, used for the registry key, Program Files folder and Task Scheduler folder
+$CompanyName = "CompanyName"
 # Program Files, not ProgramData: standard users can create folders in ProgramData and would own them
-$BasePath = "$env:ProgramFiles\$OrgPrefix\RebootReminder"
+$BasePath = "$env:ProgramFiles\$CompanyName\RebootReminder"
 $PopupFile = "$BasePath\RebootReminderPopup.ps1"
-$RegPath = "HKLM:\SOFTWARE\$OrgPrefix\RebootReminder"
-$TaskPath = "\$OrgPrefix\"
+$RegPath = "HKLM:\SOFTWARE\$CompanyName\RebootReminder"
+$TaskPath = "\$CompanyName\"
 $PopupTaskName = "RebootReminder-Popup"
 $RebootTaskName = "RebootReminder-EnforcedReboot"
 $LogFile = "$env:ProgramData\Microsoft\IntuneManagementExtension\Logs\RebootReminder.log"
@@ -554,7 +554,7 @@ try {
     Set-RegistryValue -Name "UptimeDays" -Value $UptimeDays -Type "DWord"
     Set-RegistryValue -Name "SnoozeMinutes" -Value $SnoozeMinutes -Type "DWord"
     Set-RegistryValue -Name "FinalPhaseMinutes" -Value $FinalPhaseMinutes -Type "DWord"
-    Set-RegistryValue -Name "CompanyName" -Value $CompanyName
+    Set-RegistryValue -Name "CompanyName" -Value $CompanyDisplayName
     Set-RegistryValue -Name "AccentColor" -Value $AccentColor
     Set-RegistryValue -Name "FinalAccentColor" -Value $FinalAccentColor
     Set-RegistryValue -Name "TitleText" -Value $TitleText
