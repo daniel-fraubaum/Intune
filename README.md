@@ -21,7 +21,7 @@ Scripts and app packages for **Microsoft Intune** from real-world projects, shar
 | [⭐ EdgeManagedFavorites](./Remediations/EdgeManagedFavorites) | Merges the Edge managed favorites of several remediations into one favorites tree, per device (HKLM) or per user (HKCU) |
 | [🗑️ FixDesktopDeletionRight](./Remediations/FixDesktopDeletionRight) | Lets standard users delete shortcuts that installers put on the Public Desktop |
 | [🔒 FixUnquotedServicePaths](./Remediations/FixUnquotedServicePaths) | Puts quotes around unquoted service paths with spaces |
-| [🔌 NetConfigOperators](./Remediations/NetConfigOperators) | Gives the users of an Entra group the right to change network adapter settings on selected devices, with automatic cleanup |
+| [🔌 NetConfigOperators](./Remediations/NetConfigOperators) | Gives Entra users the right to change network adapter settings on selected devices, assigned per device group or user group, with automatic cleanup |
 | [🔄 RebootReminder](./Remediations/RebootReminder) | Modern reboot popup with countdown after X days uptime, enforces the reboot |
 | [📼 RemoveWMPLegacy](./Remediations/RemoveWMPLegacy) | Turns off the optional feature Windows Media Player Legacy, without a forced restart |
 | [📘 RestrictChmToIntranet](./Remediations/RestrictChmToIntranet) | Limits HTML Help (.chm) files to the local computer and the Local intranet zone |

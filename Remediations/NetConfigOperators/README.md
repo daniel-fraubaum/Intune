@@ -8,14 +8,14 @@ On Microsoft Entra joined devices, there is no direct way to fill this group wit
 - You can add an Entra group SID to any local group with a custom OMA-URI, but Windows only evaluates Entra group SIDs at sign-in for those six groups. In all other groups, the Entra group has no effect.
 - Entra group SIDs are not in the user's sign-in token, so a script on the device can't check if the user is in an Entra group.
 
-This package solves it with two remediations. **Grant** adds the signed-in user by user SID, and Intune decides who gets it through the assignment. **Cleanup** removes users again when Grant no longer runs for them.
+This package solves it with two remediations. **Grant** adds the signed-in user by user SID, and the Intune assignment decides on which devices and for which users. **Cleanup** removes users again when Grant no longer runs for them.
 
 📦 **Download:** [`NetConfigOperators.zip`](./NetConfigOperators.zip) contains all 4 scripts of this package.
 
 ## ✨ Features
 
 - Adds the signed-in Entra user by SID to **Network Configuration Operators**, works on every Windows language
-- Intune assignment decides who gets the right: user group plus assignment filter for the allowed devices
+- Two assignment options: an Entra **device group** (every Entra user who signs in on these devices gets the right) or an Entra **user group** plus an assignment filter for the allowed devices
 - Writes a marker with a UTC timestamp for every user it adds
 - Cleanup only removes users that Grant added, members added by someone else stay untouched
 - Skips devices with more than one signed-in user, so the wrong user never gets the right
@@ -36,11 +36,24 @@ This package solves it with two remediations. **Grant** adds the signed-in user 
 |---|---|---|---|
 | `HKLM\SOFTWARE\CompanyName\NetConfigOperators` | User SID, e.g. `S-1-12-1-...` | `REG_SZ` | Last time Grant ran for this user, UTC, ISO 8601 |
 
+### Choose the assignment
+
+| Option | Assign Grant to | Who gets the right | When to use |
+|---|---|---|---|
+| **A: Device based** | Entra **device group** of the allowed devices, maintained by hand | **Every** Entra user who signs in on one of these devices | The right belongs to the device, for example service, lab or workshop devices. The simplest option |
+| **B: User based** | Entra **user group** of the allowed users, plus an assignment filter for the allowed devices | Only users of the group, and only on the devices in the filter | Only certain users may get the right. Without the filter, they would get it on every device they sign in to |
+
+The scripts are the same for both options, only the Intune assignment is different.
+
+One Grant remediation can be assigned to several device groups. Create one Grant per site (for example **NetConfigOperators Grant Vienna** with the device group of Vienna) only if you want to see the status per site in the Intune admin center.
+
 ### How the cleanup works
 
-Grant is assigned to the Entra user group with an assignment filter for the allowed devices. It only runs where an allowed user is signed in on an allowed device, and refreshes the marker on every run.
+Grant only runs where the assignment applies, and refreshes the marker on every run while the user is signed in.
 
-When a user leaves the Entra group, or a device leaves the filter, Grant stops running there. The marker gets older, and after `$MaxMarkerAgeDays` Cleanup removes the user from the group. The right is gone at the next sign-in.
+When a device leaves the device group (option A), or a user leaves the user group or a device leaves the filter (option B), Grant stops running for that user on that device. The marker gets older, and after `$MaxMarkerAgeDays` Cleanup removes the user from the group. The right is gone at the next sign-in.
+
+With option A, a user who no longer signs in on the device also loses the right after `$MaxMarkerAgeDays`.
 
 ### Why a remediation
 
@@ -58,7 +71,7 @@ When a user leaves the Entra group, or a device leaves the filter, Grant stops r
 | Windows | Windows 11, Microsoft Entra joined |
 | PowerShell | Windows PowerShell 5.1, 64-bit |
 | Context | SYSTEM |
-| Intune | Remediations license, assignment filters |
+| Intune | Remediations license, Entra device group (option A) or Entra user group plus assignment filter (option B) |
 
 ## 🔧 Configuration
 
@@ -76,17 +89,7 @@ Choose `$MaxMarkerAgeDays` generously. A user who doesn't sign in to the device 
 
 ## 🚀 Deployment
 
-### 1. Assignment filter for the allowed devices
-
-Intune admin center > **Tenant administration** > **Filters** > **Create** > **Managed devices**, platform **Windows**:
-
-```
-(device.deviceName -in ["PC-0001", "PC-0002", "PC-0003"])
-```
-
-Add or remove device names here when the list of allowed devices changes.
-
-### 2. Grant remediation
+### 1. Grant remediation
 
 Intune admin center > **Devices** > **Scripts and remediations** > **Remediations** > **Create**
 
@@ -98,11 +101,19 @@ Intune admin center > **Devices** > **Scripts and remediations** > **Remediation
 | Run this script using the logged-on credentials | No (SYSTEM) |
 | Enforce script signature check | No |
 | Run script in 64-bit PowerShell | Yes |
-| Assignment | **Entra user group** of the allowed users |
-| Filter | **Include filtered devices in assignment**, the filter from step 1 |
+| Assignment | Option A: **Entra device group** of the allowed devices<br>Option B: **Entra user group** of the allowed users |
+| Filter | Option A: none<br>Option B: **Include filtered devices in assignment**, the filter below |
 | Schedule | Hourly |
 
-### 3. Cleanup remediation
+**Option B only, assignment filter for the allowed devices:** Intune admin center > **Tenant administration** > **Filters** > **Create** > **Managed devices**, platform **Windows**:
+
+```
+(device.deviceName -in ["PC-0001", "PC-0002", "PC-0003"])
+```
+
+Add or remove device names here when the list of allowed devices changes.
+
+### 2. Cleanup remediation
 
 | Setting | Value |
 |---|---|
@@ -150,6 +161,7 @@ Both remediation scripts write to `%ProgramData%\Microsoft\IntuneManagementExten
 - **Delay when removing.** Removing a user takes the Intune group update, plus `$MaxMarkerAgeDays`, plus the next sign-in. For a right that has to be gone at once, this package is too slow.
 - **Grant needs a signed-in user.** The marker is only refreshed while the user is signed in when Grant runs. That's why Grant runs hourly and the cleanup waits for days.
 - **More than one user signed in.** Grant does nothing then, so a second session (fast user switching) can't get the right by accident.
+- **Option A gives the right to everyone on the device.** Also to a colleague who signs in only once, until `$MaxMarkerAgeDays` after the last sign-in. Use option B if that's not wanted.
 - **Members added by hand stay.** Users in the group without a marker are never removed by Cleanup.
 - **The group is powerful.** Network Configuration Operators can change TCP/IP settings and release or renew addresses. In January 2025 Microsoft fixed a privilege escalation from this group to SYSTEM. Keep the devices patched and give the right only to users who need it.
 

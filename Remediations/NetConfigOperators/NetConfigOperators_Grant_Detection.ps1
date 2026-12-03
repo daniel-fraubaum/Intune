@@ -2,12 +2,13 @@
     Script:      NetConfigOperators_Grant_Detection.ps1
     Author:      Daniel Fraubaum
     Blog:        https://headsinthecloud.blog
-    Version:     1.2
+    Version:     1.3
     Date:        2026-12-03
     Description: Detects whether the signed-in Entra user is a member of the local group
                  Network Configuration Operators (S-1-5-32-556) and whether the marker of this
-                 remediation is fresh. Assign to the Entra user group, with an assignment filter
-                 for the allowed devices. Runs as SYSTEM.
+                 remediation is fresh. Assign to an Entra device group (every user on these devices)
+                 or to an Entra user group with an assignment filter for the allowed devices.
+                 Runs as SYSTEM.
 #>
 
 # ==== Parameters ====
