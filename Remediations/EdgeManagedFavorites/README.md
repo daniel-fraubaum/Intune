@@ -4,6 +4,8 @@ The Edge policy `ManagedFavorites` is a single JSON value. If two Settings Catal
 
 This package deploys Microsoft Edge managed favorites from **several independent remediations** into one merged favorites tree. Every remediation owns one **favorites set**, and the policy is always rebuilt from **all** sets. The package comes in two variants: **HKLM** writes the favorites as a device policy, so every user on a device gets all sets assigned to that device. **HKCU** writes the favorites as a user policy, so every user only gets the sets assigned to that user, also when several users share a device.
 
+📦 **Download:** [`EdgeManagedFavorites.zip`](./EdgeManagedFavorites.zip) contains all 6 scripts of this package.
+
 ## ✨ Features
 
 - Writes the favorites of each remediation (a flat list of `Path`, `Name`, `Url`) to a staging key `<RegistryBasePath>\Sets\<SetName>`

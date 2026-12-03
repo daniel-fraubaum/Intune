@@ -10,6 +10,8 @@ On Microsoft Entra joined devices, there is no direct way to fill this group wit
 
 This package solves it with two remediations. **Grant** adds the signed-in user by user SID, and Intune decides who gets it through the assignment. **Cleanup** removes users again when Grant no longer runs for them.
 
+📦 **Download:** [`NetConfigOperators.zip`](./NetConfigOperators.zip) contains all 4 scripts of this package.
+
 ## ✨ Features
 
 - Adds the signed-in Entra user by SID to **Network Configuration Operators**, works on every Windows language

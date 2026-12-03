@@ -4,6 +4,8 @@ The Secure Boot certificates that Microsoft issued in 2011 began to expire in Ju
 
 This folder contains two remediations. The first opts the device in to the Microsoft managed Secure Boot certificate update by setting `MicrosoftUpdateManagedOptIn` to `1`. The second is detection only and reports whether the Windows UEFI CA 2023 update is applied, so you can follow the rollout in the Intune admin center.
 
+📦 **Download:** [`SecureBootCertUpdate.zip`](./SecureBootCertUpdate.zip) contains all 3 scripts of this package.
+
 ## ✨ Features
 
 - Opt-in remediation pair: sets `MicrosoftUpdateManagedOptIn` = `1` (`REG_DWORD`) under `HKLM\SYSTEM\CurrentControlSet\Control\SecureBoot`
