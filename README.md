@@ -9,6 +9,7 @@ Scripts and app packages for **Microsoft Intune** from real-world projects, shar
 | [🩹 Remediations](./Remediations) | Detection and remediation script pairs for **Intune Remediations** |
 | [📦 Win32Apps](./Win32Apps) | **Win32 app** packages: scripts and README, packaged with IntuneWinAppUtil |
 | [📜 ADMX](./ADMX) | Guides, scripts and example files for **custom ADMX imports** |
+| [⚙️ Configuration](./Configuration) | Guides for **configuration profiles** that need more than one setting or a trick |
 
 ## 🩹 Remediations
 
@@ -43,6 +44,12 @@ More details and screenshots in the [Remediations overview](./Remediations/READM
 | Guide | Description |
 |---|---|
 | [🔁 UpdateImportedADMX](./ADMX/UpdateImportedADMX) | Update an already imported ADMX to a newer vendor version with a versioned namespace, including a script and example files |
+
+## ⚙️ Configuration
+
+| Guide | Description |
+|---|---|
+| [🚫 DenyLocalLogOnEntraGroup](./Configuration/DenyLocalLogOnEntraGroup) | Blocks sign-in for an Entra group on Entra joined devices, via the local Guests group and Deny Local Log On |
 
 ## 🚀 How to use
 
