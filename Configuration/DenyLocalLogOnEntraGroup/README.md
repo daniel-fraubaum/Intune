@@ -44,15 +44,12 @@ To block a group, **Guests** is the smaller change with the smaller risk.
 
 ## 🔑 Get the group SID
 
-Entra groups are added to local groups by their **SID**, not by name. Three ways:
+Entra groups are added to local groups by their **SID**, not by name. With the user selection type **Users** you pick the Entra group in the policy and Intune resolves the SID for you (Entra joined devices only). For the selection type **Manual**, and to check what shows up in `net localgroup Guests` on the device, get the SID yourself:
 
 | Way | How |
 |---|---|
-| **Users** picker in Account protection | Select the Entra group in the picker, Intune resolves the SID. Works for Entra joined devices only |
 | SID converter | Paste the group's **Object ID** into my [Entra ID SID Converter](https://headsinthecloud.blog/entra-id-sid-converter/) and copy the `S-1-12-1-…` SID |
 | Microsoft Graph | `GET https://graph.microsoft.com/v1.0/groups/{object-id}?$select=securityIdentifier` |
-
-You need the SID for the **Manual** selection type and for the XML template (custom OMA-URI).
 
 ## 🚀 Deployment
 
@@ -68,15 +65,9 @@ Intune admin center > **Endpoint security** > **Account protection** > **Create 
 | Selected user(s) | The Entra group whose members must not sign in |
 | Assignment | Device groups |
 
-> ⚠️ **Only one local group membership policy per device.** If you already manage the local Administrators with this profile (or with the LocalUsersAndGroups CSP), add the Guests rule **to the same policy**. Several policies for the same group create a conflict in Intune, and **Replace** always beats **Update**.
+> ⚠️ **Only one local group membership policy per device.** If you already manage the local Administrators with this profile, add the Guests rule as a **second rule to the same policy**. Several policies for the same group create a conflict in Intune, and **Replace** always beats **Update**.
 
-Alternative as custom profile: Devices > Configuration > Create > Templates > **Custom**
-
-| Setting | Value |
-|---|---|
-| OMA-URI | `./Device/Vendor/MSFT/Policy/Config/LocalUsersAndGroups/Configure` |
-| Data type | String (XML) |
-| Value | Content of [`LocalUsersAndGroups.xml`](./LocalUsersAndGroups.xml) with your group SID |
+Use this Endpoint security profile, not a custom OMA-URI with hand-written XML. It is easier to read, shows the status per rule and lets you pick the Entra group directly.
 
 ### Policy 2: Deny Local Log On for Guests
 

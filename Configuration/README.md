@@ -1,6 +1,6 @@
 # ⚙️ Configuration
 
-Guides for **Intune configuration profiles** (Settings Catalog, Endpoint security, custom OMA-URI) that need more than one setting or a non-obvious trick. No scripts, just the policies, the values and how to test them.
+Guides for **Intune configuration profiles** (Settings Catalog and Endpoint security) that need more than one setting or a non-obvious trick. No scripts, just the policies, the values and how to test them.
 
 ## 📚 Guides
 
