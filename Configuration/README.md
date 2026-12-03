@@ -6,6 +6,7 @@ Guides for **Intune configuration profiles** (Settings Catalog and Endpoint secu
 
 | Guide | Description |
 |---|---|
+| [🛍️ BlockStoreAppDownloads](./BlockStoreAppDownloads) | Turns off the Store app and blocks apps.microsoft.com in Edge, Chrome and Firefox, Store updates keep working |
 | [🚫 DenyLocalLogOnEntraGroup](./DenyLocalLogOnEntraGroup) | Blocks sign-in for an Entra group on Entra joined devices, via the local Guests group and Deny Local Log On |
 
 ## 👤 Author
