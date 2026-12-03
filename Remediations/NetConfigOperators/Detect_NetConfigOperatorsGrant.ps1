@@ -2,7 +2,7 @@
     Script:      Detect_NetConfigOperatorsGrant.ps1
     Author:      Daniel Fraubaum
     Blog:        https://headsinthecloud.blog
-    Version:     1.0
+    Version:     1.1
     Date:        2026-12-03
     Description: Detects whether the signed-in Entra user is a member of the local group
                  Network Configuration Operators (S-1-5-32-556) and whether the marker of this
@@ -46,7 +46,8 @@ try {
     $GroupName = ([System.Security.Principal.SecurityIdentifier]$GroupSid).Translate([System.Security.Principal.NTAccount]).Value.Split("\")[-1]
 
     # Step 2: Find the signed-in user
-    $UserSids = Get-InteractiveUserSids
+    # @() keeps a single SID as array, otherwise [0] returns the first character
+    $UserSids = @(Get-InteractiveUserSids)
     if ($UserSids.Count -eq 0) {
         Write-Output "Compliant: no signed-in Entra user"
         exit 0

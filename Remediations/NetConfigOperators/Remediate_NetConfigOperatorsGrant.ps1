@@ -2,7 +2,7 @@
     Script:      Remediate_NetConfigOperatorsGrant.ps1
     Author:      Daniel Fraubaum
     Blog:        https://headsinthecloud.blog
-    Version:     1.0
+    Version:     1.1
     Date:        2026-12-03
     Description: Adds the signed-in Entra user by SID to the local group Network Configuration
                  Operators (S-1-5-32-556) and writes a marker with a UTC timestamp. Only users with
@@ -59,7 +59,8 @@ try {
     $GroupName = ([System.Security.Principal.SecurityIdentifier]$GroupSid).Translate([System.Security.Principal.NTAccount]).Value.Split("\")[-1]
 
     # Step 2: Find the signed-in user, only grant if exactly one user is signed in
-    $UserSids = Get-InteractiveUserSids
+    # @() keeps a single SID as array, otherwise [0] returns the first character
+    $UserSids = @(Get-InteractiveUserSids)
     if ($UserSids.Count -ne 1) {
         Write-Output "Skipped: $($UserSids.Count) signed-in Entra users, need exactly one"
     }
